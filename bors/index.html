@@ -156,7 +156,7 @@ function kursgraf(boks, a, dager, visSnitt) {
   const alle = a.kurser, m50 = snitt(alle, 50), m200 = snitt(alle, 200);
   const fra = new Date(new Date(alle[alle.length - 1][0]) - dager * 864e5).toISOString().slice(0, 10);
   const idx = alle.map((k, i) => i).filter(i => alle[i][0] >= fra);
-  const B = 800, H = 300, ml = 8, mr = 56, mt = 10, mb = 26;
+  const B = Math.max(300, boks.clientWidth || 800), H = B < 600 ? 240 : 300, ml = 8, mr = 48, mt = 10, mb = 26;
   const verdier = idx.flatMap(i => visSnitt ? [alle[i][1], m50[i], m200[i]] : [alle[i][1]]).filter(v => v != null);
   let min = Math.min(...verdier), max = Math.max(...verdier);
   const pad = (max - min) * 0.06 || 1; min -= pad; max += pad;
@@ -173,7 +173,7 @@ function kursgraf(boks, a, dager, visSnitt) {
     t.textContent = nf(v, v >= 100 ? 0 : steg < 1 ? 1 : 0);
   }
   // Datoer langs x-aksen
-  const antall = 5;
+  const antall = B < 600 ? 3 : 5;
   for (let n = 0; n < antall; n++) {
     const j = Math.round(n * (idx.length - 1) / (antall - 1));
     const t = el("text", { x: x(j), y: H - 6, fill: "var(--tekst2)", "font-size": 12,
@@ -230,7 +230,7 @@ function finSteg(r) {
 // ---------- Utbyttegraf (stolper per år) ----------
 function utbyttegraf(boks, a) {
   boks.innerHTML = "";
-  const d = a.utbytte, B = 400, H = 200, mt = 22, mb = 24;
+  const d = a.utbytte, B = Math.max(300, boks.clientWidth || 400), H = 200, mt = 22, mb = 24;
   const max = Math.max(...d.map(x => x[1])) || 1;
   const bredde = (B / d.length) * 0.6;
   const svg = el("svg", { viewBox: `0 0 ${B} ${H}`, role: "img", "aria-label": `Utbytte per aksje per år for ${a.navn}` });
@@ -246,7 +246,7 @@ function utbyttegraf(boks, a) {
     const t = el("text", { x: cx, y: H - mb - h - 6, "text-anchor": "middle", "font-size": 12, fill: "var(--tekst)" }, svg);
     t.textContent = v > 0 ? nf(v) : "0";
     const a2 = el("text", { x: cx, y: H - 6, "text-anchor": "middle", "font-size": 12, fill: "var(--tekst2)" }, svg);
-    a2.textContent = aar + (i === d.length - 1 ? " (hittil)" : "");
+    a2.textContent = aar + (i === d.length - 1 ? (B < 450 ? "*" : " (hittil)") : "");
   });
   boks.appendChild(svg);
 }
@@ -333,7 +333,7 @@ function visDetalj(kode) {
       <div class="boks">
         <h2>Utbytte per aksje per år (${a.valuta})</h2>
         <div class="graf" id="utbytte"></div>
-        <p class="liten" style="margin:6px 0 0">Sum utbetalt per kalenderår, slik Yahoo Finance oppgir det.</p>
+        <p class="liten" style="margin:6px 0 0">Sum utbetalt per kalenderår, slik Yahoo Finance oppgir det. Siste år er hittil i år.</p>
       </div>
     </div>`;
 
@@ -374,6 +374,11 @@ async function last() {
   }
 }
 window.addEventListener("hashchange", vis);
+let venteTid, bredde = innerWidth; // tegn på nytt når skjermen endrer bredde (f.eks. når Folden åpnes)
+window.addEventListener("resize", () => {
+  if (innerWidth === bredde) return;
+  bredde = innerWidth; clearTimeout(venteTid); venteTid = setTimeout(() => { if (location.hash) vis(); }, 300);
+});
 last();
 setInterval(() => { if (!location.hash) last(); }, 5 * 60 * 1000); // ny sjekk hvert 5. minutt
 </script>
