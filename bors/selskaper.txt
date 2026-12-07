@@ -1,0 +1,76 @@
+# Selskaper på Oslo Børs som børsoversikten henter data for.
+# På nettsiden velger du selv hvilke av disse du vil følge.
+# Én aksje per linje: tickerkode + .OL. Alt etter # er kommentar.
+# Mangler et selskap? Legg det til her og trykk «Commit changes».
+EQNR.OL    # Equinor
+DNB.OL     # DNB Bank
+NHY.OL     # Norsk Hydro
+TEL.OL     # Telenor
+ORK.OL     # Orkla
+MOWI.OL    # Mowi
+KOG.OL     # Kongsberg Gruppen
+YAR.OL     # Yara
+AKRBP.OL   # Aker BP
+VAR.OL     # Vår Energi
+AKER.OL    # Aker
+AKSO.OL    # Aker Solutions
+SUBC.OL    # Subsea 7
+TGS.OL     # TGS
+DNO.OL     # DNO
+OKEA.OL    # OKEA
+BORR.OL    # Borr Drilling
+ODL.OL     # Odfjell Drilling
+DOFG.OL    # DOF Group
+SOFF.OL    # Solstad Offshore
+CADLR.OL   # Cadeler
+FRO.OL     # Frontline
+HAFNI.OL   # Hafnia
+MPCC.OL    # MPC Container Ships
+BWLPG.OL   # BW LPG
+OET.OL     # Okeanis Eco Tankers
+FLNG.OL    # Flex LNG
+HAUTO.OL   # Höegh Autoliners
+WAWI.OL    # Wallenius Wilhelmsen
+WWI.OL     # Wilh. Wilhelmsen
+SNI.OL     # Stolt-Nielsen
+SALM.OL    # SalMar
+LSG.OL     # Lerøy Seafood
+GSF.OL     # Grieg Seafood
+BAKKA.OL   # Bakkafrost
+AUSS.OL    # Austevoll Seafood
+GJF.OL     # Gjensidige
+STB.OL     # Storebrand
+PROT.OL    # Protector Forsikring
+SB1NO.OL   # SpareBank 1 Sør-Norge
+MING.OL    # SpareBank 1 SMN
+NONG.OL    # SpareBank 1 Nord-Norge
+SPOL.OL    # SpareBank 1 Østlandet
+MORG.OL    # Sparebanken Møre
+PARB.OL    # Pareto Bank
+ABG.OL     # ABG Sundal Collier
+NAS.OL     # Norwegian Air Shuttle
+SCATC.OL   # Scatec
+NEL.OL     # Nel
+ELK.OL     # Elkem
+BRG.OL     # Borregaard
+AFK.OL     # Arendals Fossekompani
+NSKOG.OL   # Norske Skog
+NOD.OL     # Nordic Semiconductor
+AUTO.OL    # AutoStore
+KIT.OL     # Kitron
+TOM.OL     # Tomra
+ATEA.OL    # Atea
+SCHA.OL    # Schibsted
+BOUV.OL    # Bouvet
+EPR.OL     # Europris
+KID.OL     # Kid
+VEI.OL     # Veidekke
+AFG.OL     # AF Gruppen
+MULTI.OL   # Multiconsult
+ENTRA.OL   # Entra
+KOA.OL     # Kongsberg Automotive
+AKVA.OL    # AKVA group
+MEDI.OL    # Medistim
+PHO.OL     # Photocure
+SATS.OL    # SATS
+REACH.OL   # Reach Subsea
