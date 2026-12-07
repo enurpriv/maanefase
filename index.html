@@ -322,6 +322,8 @@ $("icsBtn").onclick=async()=>{
   const txt=ics(),m=$("icsMsg");
   if(dl){try{await dl.save({filename:"fullmaane.ics",data:txt});m.textContent="Filen er lagret. Se forklaringen under for å legge den inn.";return}
     catch(e){if(e&&e.code==="declined"){m.textContent="Nedlastingen ble avbrutt.";return}}}
+  if(!window.claude){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="fullmaane.ics";document.body.appendChild(a);a.click();a.remove();
+    m.textContent="Filen er lastet ned. Se forklaringen under for å legge den inn.";return}
   const ta=$("icsTxt");ta.value=txt;ta.classList.remove("hide");
   m.textContent="Nedlasting går ikke her. Kopier teksten under, lagre den som fullmaane.ics, eller bruk «+ Google» i listen.";
 };
