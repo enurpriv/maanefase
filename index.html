@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Månefase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig og varm, som et godt almanakkark – klare tall, lite pynt.
+   IDEA: en nattlig almanakk med månen som urskive.
+   PICTURE: stor, tegnet måne i riktig fase mot stjernehimmel.
+   COLOUR and TYPE: nattblå flate, sølvmåne, ravgul for fullmåne og varsler. DM Serif Display + Inter.
+   LAYOUT: sted øverst, månen og tallene i første skjerm, så vær, kalender og fullmåneliste. */
+:root{color-scheme:dark;--bg:#0c1328;--bg2:#121b38;--card:#17224399;--ink:#eef1fa;--mute:#a3acc8;--line:#2a3762;--amber:#f5b942;--amberbg:#3a2c10;--red:#ff6b5a;--moon:#f4f1e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 70% -10%,#22305e 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,6vw,44px)}h2{font-size:28px;margin-bottom:12px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+select,input,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;background:#24315c}button:hover{background:#2e3d70}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.fig{position:relative;aspect-ratio:1;max-width:440px;width:100%;margin:auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.phase{font-size:clamp(26px,5vw,38px);margin:4px 0}
+.mute{color:var(--mute)}.small{font-size:14px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.num .big{font-size:clamp(30px,6.5vw,52px);white-space:nowrap;color:var(--moon)}
+.num.hot .big{color:var(--amber)}
+.pill{display:inline-block;padding:8px 14px;border-radius:999px;background:#1d2a52;border:1px solid var(--line)}
+.pill.on{background:var(--amberbg);border-color:var(--amber);color:var(--amber);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:10px}
+.row b{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.wx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;padding:8px 2px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.wd.warn{border-color:var(--amber);background:var(--amberbg)}.wd.alert{border-color:var(--red);background:#3d1714}
+.wd .t{font-weight:600}.wd .p{font-size:13px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{text-align:center;font-size:13px;color:var(--mute)}
+.day{border:1px solid transparent;border-radius:10px;padding:4px 2px 2px;text-align:center;background:none;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day svg{width:30px;height:30px}.day.out{opacity:.35}
+.day.per{background:#2b2412}.day.full{border-color:var(--amber);background:var(--amberbg)}
+.day.today{outline:2px solid var(--moon)}.day.sel{outline:2px solid var(--amber)}
+.day span{font-size:13px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+a{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+textarea{width:100%;height:120px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:12px}
+.hide{display:none}
+#stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+@media(max-width:700px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{max-width:300px}.day{min-height:54px}.day svg{width:24px;height:24px}}
+@media(prefers-reduced-motion:no-preference){#moonSvg{animation:rise 1.2s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<svg id="stars" aria-hidden="true"></svg>
+
+<div class="band top">
+  <h1>Månefase</h1>
+  <div class="ctrl">
+    <select id="place" aria-label="Sted"></select>
+    <button id="gps">📍 Finn meg</button>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <form id="searchF" class="ctrl">
+    <input id="q" placeholder="Søk etter sted, f.eks. Trondheim" aria-label="Søk etter sted" style="flex:1 1 200px">
+    <button>Søk</button>
+    <span id="msg" class="mute small"></span>
+  </form>
+</div>
+
+<section class="band hero">
+  <div class="fig"><svg id="moonSvg" viewBox="0 0 200 200" role="img" aria-label="Månen i dag"></svg></div>
+  <div>
+    <div class="mute" id="dateLine"></div>
+    <div class="phase big" id="phaseName"></div>
+    <div class="mute" id="illum"></div>
+    <div class="nums">
+      <div class="num" id="toBox"><div class="mute small">Til neste fullmåne</div><div class="big" id="toN"></div><div class="small" id="toT"></div></div>
+      <div class="num" id="sinceBox"><div class="mute small">Siden forrige fullmåne</div><div class="big" id="sinceN"></div><div class="small" id="sinceT"></div></div>
+    </div>
+    <span class="pill" id="status"></span>
+    <div class="row small"><span>Måne opp <b id="rise"></b></span><span>Måne ned <b id="set"></b></span></div>
+    <div class="ctrl small" style="margin-top:12px">
+      <label for="pick">Se en annen dag:</label><input type="date" id="pick">
+      <button id="todayBtn">I dag</button>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Lufttrykk og vær</h2>
+  <div class="card" id="wxBox"><span class="mute">Henter værvarsel …</span></div>
+</section>
+
+<section class="band">
+  <div class="top" style="margin-bottom:12px">
+    <h2 id="calTitle" style="margin:0"></h2>
+    <div class="ctrl"><button id="prevM" aria-label="Forrige måned">‹</button><button id="nextM" aria-label="Neste måned">›</button></div>
+  </div>
+  <div class="cal" id="cal"></div>
+  <p class="small mute">Gul ramme = fullmåne. Svak gul = fullmåneperiode. Trykk på en dag for å se den øverst.</p>
+</section>
+
+<section class="band grid2">
+  <div>
+    <h2>Neste fullmåner</h2>
+    <ul class="list" id="fulls"></ul>
+  </div>
+  <div>
+    <h2>Til Google Kalender</h2>
+    <div class="card">
+      <p style="margin-top:0">Lag en kalenderfil med alle fullmåner de neste to årene. Hver fullmåne får symbolet 🌕 på riktig dag.</p>
+      <label class="small"><input type="checkbox" id="incPer" checked style="min-height:auto"> Ta med fullmåneperioden som heldagshendelse</label>
+      <div class="ctrl" style="margin:12px 0"><button id="icsBtn">Last ned kalenderfil (.ics)</button></div>
+      <div id="icsMsg" class="small"></div>
+      <details class="small"><summary>Slik legger du filen inn i Google Kalender</summary>
+        <p><b>På PC:</b> Gå til calendar.google.com, velg tannhjulet, så «Innstillinger», så «Importer og eksporter». Velg filen og trykk «Importer».</p>
+        <p><b>På Samsung:</b> Åpne filen fra «Mine filer» med Samsung Kalender, og velg Google-kontoen din som kalender.</p>
+        <p>Du kan også trykke «+ Google» ved en enkelt fullmåne i listen.</p>
+      </details>
+      <textarea id="icsTxt" class="hide" readonly aria-label="Kalenderfil"></textarea>
+    </div>
+    <h2 style="margin-top:24px">Innstilling</h2>
+    <label>Fullmåneperiode: ± <select id="win"><option>1</option><option selected>2</option><option>3</option><option>4</option></select> dager rundt fullmåne</label>
+  </div>
+</section>
+
+<section class="band small mute">
+  Selve månefasen er den samme over hele jorda. Stedet påvirker klokkeslettene og når månen står opp og går ned. Beregningene er gjort i appen etter kjente astronomiske formler, og fullmånetidene er nøyaktige til noen minutter.
+</section>
+
+<script>
+{
+const R=Math.PI/180, DAY=864e5, SYN=29.530588861;
+const $=id=>document.getElementById(id);
+const PLACES=[
+ ["Moss",59.434,10.659,"Europe/Oslo"],["Oslo",59.913,10.739,"Europe/Oslo"],["Fredrikstad",59.218,10.929,"Europe/Oslo"],["Sarpsborg",59.284,11.11,"Europe/Oslo"],["Halden",59.124,11.387,"Europe/Oslo"],["Drammen",59.744,10.204,"Europe/Oslo"],["Tønsberg",59.267,10.408,"Europe/Oslo"],["Larvik",59.053,10.027,"Europe/Oslo"],["Skien",59.21,9.609,"Europe/Oslo"],["Hamar",60.795,11.068,"Europe/Oslo"],["Lillehammer",61.115,10.466,"Europe/Oslo"],["Kristiansand",58.146,7.996,"Europe/Oslo"],["Stavanger",58.97,5.733,"Europe/Oslo"],["Bergen",60.391,5.322,"Europe/Oslo"],["Ålesund",62.472,6.155,"Europe/Oslo"],["Trondheim",63.43,10.395,"Europe/Oslo"],["Bodø",67.28,14.405,"Europe/Oslo"],["Tromsø",69.649,18.956,"Europe/Oslo"],["Alta",69.969,23.272,"Europe/Oslo"],["Kirkenes",69.727,30.045,"Europe/Oslo"],
+ ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
+const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
+const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
+let place=store.get("place",{name:"Moss",lat:59.434,lon:10.659,tz:"Europe/Oslo"});
+let extra=store.get("extra",[]);
+let win=store.get("win",2);
+let selDate=null, calY, calM;
+
+/* ---------- Tid og tidssoner ---------- */
+function parts(d,tz){const o={};for(const p of new Intl.DateTimeFormat("en-GB",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(d))o[p.type]=+p.value;return o}
+function offMin(d,tz){const p=parts(d,tz);return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(d/1000)*1000)/6e4}
+function midnight(y,m,d,tz){const g=Date.UTC(y,m-1,d);return new Date(g-offMin(new Date(g),tz)*6e4)}
+const key=(y,m,d)=>y+"-"+m+"-"+d;
+function keyOf(date,tz){const p=parts(date,tz);return key(p.year,p.month,p.day)}
+const fmt=(d,o)=>new Intl.DateTimeFormat("nb-NO",Object.assign({timeZone:place.tz},o)).format(d);
+const fTime=d=>fmt(d,{hour:"2-digit",minute:"2-digit"});
+const fDate=d=>fmt(d,{weekday:"long",day:"numeric",month:"long"});
+const dayNo=(y,m,d)=>Date.UTC(y,m-1,d)/DAY;
+
+/* ---------- Fullmåne og nymåne (Meeus, kap. 49) ---------- */
+function phaseJD(k,full){
+  const T=k/1236.85, s=Math.sin;
+  let jd=2451550.09766+SYN*k+0.00015437*T*T-0.00000015*T**3;
+  const E=1-0.002516*T-0.0000074*T*T;
+  const M=R*(2.5534+29.1053567*k-0.0000014*T*T);
+  const Mp=R*(201.5643+385.81693528*k+0.0107582*T*T+0.00001238*T**3);
+  const F=R*(160.7108+390.67050284*k-0.0016118*T*T);
+  const O=R*(124.7746-1.56375588*k+0.0020672*T*T);
+  const c=full?[-0.40614,0.17302,0.01614,0.01043,0.00734,-0.00515,0.00209]:[-0.4072,0.17241,0.01608,0.01039,0.00739,-0.00514,0.00208];
+  jd+=c[0]*s(Mp)+c[1]*E*s(M)+c[2]*s(2*Mp)+c[3]*s(2*F)+c[4]*E*s(Mp-M)+c[5]*E*s(Mp+M)+c[6]*E*E*s(2*M)
+     -0.00111*s(Mp-2*F)-0.00057*s(Mp+2*F)+0.00056*E*s(2*Mp+M)-0.00042*s(3*Mp)+0.00042*E*s(M+2*F)
+     +0.00038*E*s(M-2*F)-0.00024*E*s(2*Mp-M)-0.00017*s(O);
+  return new Date((jd-2440587.5)*DAY-69000);
+}
+function fullsAround(date){
+  let k=Math.floor((date/DAY+2440587.5-2451550.09766)/SYN)-2+0.5;
+  while(phaseJD(k,1)<=date)k++;
+  return {prev:phaseJD(k-1,1),next:phaseJD(k,1),k};
+}
+function eventsBetween(a,b,full){
+  const out=[];let k=Math.floor((a/DAY+2440587.5-2451550.09766)/SYN)-1+(full?0.5:0);
+  for(;;k++){const t=phaseJD(k,full);if(t>b)break;if(t>=a)out.push(t)}
+  return out;
+}
+
+/* ---------- Månens posisjon og belysning (etter SunCalc) ---------- */
+const ecl=R*23.4397;
+const ra=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(ecl)-Math.tan(b)*Math.sin(ecl),Math.cos(l));
+const dec=(l,b)=>Math.asin(Math.sin(b)*Math.cos(ecl)+Math.cos(b)*Math.sin(ecl)*Math.sin(l));
+const days=d=>d/DAY+2440587.5-2451545;
+function sun(d){const M=R*(357.5291+0.98560028*d),C=R*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+R*102.9372+Math.PI;return{ra:ra(L,0),dec:dec(L,0)}}
+function moon(d){const L=R*(218.316+13.176396*d),M=R*(134.963+13.064993*d),F=R*(93.272+13.22935*d),l=L+R*6.289*Math.sin(M),b=R*5.128*Math.sin(F);return{ra:ra(l,b),dec:dec(l,b),dist:385001-20905*Math.cos(M)}}
+function illum(date){
+  const d=days(date),s=sun(d),m=moon(d),sd=149598000;
+  const phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra));
+  const inc=Math.atan2(sd*Math.sin(phi),m.dist-sd*Math.cos(phi));
+  const ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
+  return{frac:(1+Math.cos(inc))/2,phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI};
+}
+function moonAlt(date,lat,lon){
+  const d=days(date),m=moon(d),H=R*(280.16+360.9856235*d)+R*lon-m.ra,p=R*lat;
+  let h=Math.asin(Math.sin(p)*Math.sin(m.dec)+Math.cos(p)*Math.cos(m.dec)*Math.cos(H));
+  const hh=h<0?0:h;h+=0.0002967/Math.tan(hh+0.00312536/(hh+0.08901179));return h;
+}
+function moonTimes(y,mo,dd){
+  const t=midnight(y,mo,dd,place.tz),hc=0.133*R,alt=h=>moonAlt(new Date(+t+h*36e5),place.lat,place.lon)-hc;
+  let h0=alt(0),rise,set,ye=0;
+  for(let i=1;i<=24;i+=2){
+    const h1=alt(i),h2=alt(i+1),a=(h0+h2)/2-h1,b=(h2-h0)/2,xe=-b/(2*a);ye=(a*xe+b)*xe+h1;
+    const D=b*b-4*a*h1;let n=0,x1,x2;
+    if(D>=0){const dx=Math.sqrt(D)/(Math.abs(a)*2);x1=xe-dx;x2=xe+dx;if(Math.abs(x1)<=1)n++;if(Math.abs(x2)<=1)n++;if(x1<-1)x1=x2}
+    if(n===1){if(h0<0)rise=i+x1;else set=i+x1}
+    else if(n===2){rise=i+(ye<0?x2:x1);set=i+(ye<0?x1:x2)}
+    if(rise!==undefined&&set!==undefined)break;h0=h2;
+  }
+  const r={};if(rise!==undefined)r.rise=new Date(+t+rise*36e5);if(set!==undefined)r.set=new Date(+t+set*36e5);
+  if(rise===undefined&&set===undefined)r[ye>0?"up":"down"]=true;return r;
+}
+function phaseName(p){
+  if(p<0.03||p>0.97)return"Nymåne";if(p<0.22)return"Voksende månesigd";if(p<0.28)return"Halvmåne, første kvarter";
+  if(p<0.47)return"Voksende, nesten full";if(p<0.53)return"Fullmåne";if(p<0.72)return"Avtagende etter fullmåne";
+  if(p<0.78)return"Halvmåne, siste kvarter";return"Avtagende månesigd";
+}
+
+/* ---------- Tegning av månen ---------- */
+function moonPath(cx,cy,r,ph,fr){
+  let right=ph<0.5; if(place.lat<0)right=!right;
+  const rx=Math.abs(2*fr-1)*r,gib=fr>0.5,top=`${cx},${cy-r}`,bot=`${cx},${cy+r}`;
+  return right?`M${top}A${r},${r} 0 0 1 ${bot}A${rx},${r} 0 0 ${gib?1:0} ${top}Z`
+              :`M${top}A${r},${r} 0 0 0 ${bot}A${rx},${r} 0 0 ${gib?0:1} ${top}Z`;
+}
+function bigMoon(ill){
+  const p=moonPath(100,100,80,ill.phase,ill.frac);
+  $("moonSvg").innerHTML=`<defs><radialGradient id="glow"><stop offset=".55" stop-color="#f4f1e6" stop-opacity="${.25*ill.frac}"/><stop offset="1" stop-color="#f4f1e6" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lit" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#d9d3bf"/></radialGradient><clipPath id="cp"><path d="${p}"/></clipPath></defs>
+  <circle cx="100" cy="100" r="99" fill="url(#glow)"/><circle cx="100" cy="100" r="80" fill="#1f2842"/>
+  <path d="${p}" fill="url(#lit)"/><g clip-path="url(#cp)" fill="#a39d88" opacity=".35">
+  <ellipse cx="78" cy="72" rx="18" ry="14"/><ellipse cx="112" cy="64" rx="12" ry="10"/><ellipse cx="122" cy="96" rx="15" ry="18"/><ellipse cx="88" cy="112" rx="22" ry="12"/><circle cx="104" cy="148" r="5"/><circle cx="66" cy="96" r="6"/></g>`;
+}
+function smallMoon(ill){return`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#2a3456"/><path d="${moonPath(20,20,17,ill.phase,ill.frac)}" fill="#f4f1e6"/></svg>`}
+
+/* ---------- Hovedvisning ---------- */
+function plural(n){return n===1?"1 dag":n+" dager"}
+function render(){
+  const now=new Date(), date=selDate||now, tp=parts(date,place.tz);
+  const noon=selDate?new Date(+midnight(tp.year,tp.month,tp.day,place.tz)+12*36e5):now;
+  const ill=illum(noon);bigMoon(ill);
+  $("dateLine").textContent=(selDate?"Valgt dag: ":"I dag, ")+fDate(noon)+" · "+place.name;
+  $("phaseName").textContent=phaseName(ill.phase);
+  $("illum").textContent=Math.round(ill.frac*100)+" % av månen er opplyst";
+  const f=fullsAround(noon), today=dayNo(tp.year,tp.month,tp.day);
+  const pn=parts(f.next,place.tz),pp=parts(f.prev,place.tz);
+  const dTo=dayNo(pn.year,pn.month,pn.day)-today, dSince=today-dayNo(pp.year,pp.month,pp.day);
+  $("toN").textContent=dTo===0?"I dag":plural(dTo);
+  $("toT").textContent=fDate(f.next)+" kl. "+fTime(f.next);
+  $("sinceN").textContent=dSince===0?"I dag":plural(dSince);
+  $("sinceT").textContent=fDate(f.prev)+" kl. "+fTime(f.prev);
+  const near=Math.min(dTo,dSince), on=near<=win;
+  $("toBox").classList.toggle("hot",dTo<=win);$("sinceBox").classList.toggle("hot",dSince<=win);
+  const st=$("status");st.classList.toggle("on",on);
+  st.textContent=near===0?"🌕 Fullmåne i dag":on?"Fullmåneperiode nå":"Utenfor fullmåneperioden";
+  const mt=moonTimes(tp.year,tp.month,tp.day);
+  $("rise").textContent=mt.rise?fTime(mt.rise):mt.up?"oppe hele døgnet":"–";
+  $("set").textContent=mt.set?fTime(mt.set):mt.down?"under horisonten hele døgnet":"–";
+  $("pick").value=`${tp.year}-${String(tp.month).padStart(2,"0")}-${String(tp.day).padStart(2,"0")}`;
+  if(calY===undefined){calY=tp.year;calM=tp.month}
+  renderCal(today);renderFulls();
+}
+
+/* ---------- Kalender ---------- */
+function periodSet(y,m){
+  const a=midnight(y,m,1,place.tz)-40*DAY,b=+midnight(y,m,1,place.tz)+75*DAY;
+  const full=new Set(),per=new Set(),nw=new Set();
+  for(const t of eventsBetween(a,b,1)){const p=parts(t,place.tz);full.add(key(p.year,p.month,p.day));
+    for(let i=-win;i<=win;i++){const q=new Date(Date.UTC(p.year,p.month-1,p.day+i));per.add(key(q.getUTCFullYear(),q.getUTCMonth()+1,q.getUTCDate()))}}
+  for(const t of eventsBetween(a,b,0))nw.add(keyOf(t,place.tz));
+  return{full,per,nw};
+}
+function renderCal(selNo){
+  const first=new Date(Date.UTC(calY,calM-1,1)),lead=(first.getUTCDay()+6)%7,S=periodSet(calY,calM);
+  const np=parts(new Date(),place.tz),todayK=key(np.year,np.month,np.day);
+  $("calTitle").textContent=new Intl.DateTimeFormat("nb-NO",{month:"long",year:"numeric",timeZone:"UTC"}).format(first).replace(/^./,c=>c.toUpperCase());
+  let h=["man","tir","ons","tor","fre","lør","søn"].map(d=>`<div class="h">${d}</div>`).join("");
+  for(let i=0;i<42;i++){
+    const d=new Date(Date.UTC(calY,calM-1,1-lead+i)),y=d.getUTCFullYear(),m=d.getUTCMonth()+1,dd=d.getUTCDate(),k=key(y,m,dd);
+    const ill=illum(new Date(+midnight(y,m,dd,place.tz)+12*36e5));
+    const cls=["day",m!==calM?"out":"",S.full.has(k)?"full":S.per.has(k)?"per":"",k===todayK?"today":"",dayNo(y,m,dd)===selNo&&selDate?"sel":""].join(" ");
+    const lab=S.full.has(k)?"fullmåne":S.nw.has(k)?"nymåne":"";
+    h+=`<button class="${cls}" data-d="${y}-${m}-${dd}" aria-label="${dd}. ${lab}">${smallMoon(ill)}<span>${dd}</span></button>`;
+  }
+  $("cal").innerHTML=h;
+}
+$("cal").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;const[y,m,d]=b.dataset.d.split("-").map(Number);
+  selDate=new Date(+midnight(y,m,d,place.tz)+12*36e5);if(m!==calM){calY=y;calM=m}render();window.scrollTo({top:0,behavior:"smooth"})});
+$("prevM").onclick=()=>{calM--;if(calM<1){calM=12;calY--}render()};
+$("nextM").onclick=()=>{calM++;if(calM>12){calM=1;calY++}render()};
+
+/* ---------- Liste og Google Kalender ---------- */
+const gStamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+function renderFulls(){
+  const now=new Date(),list=eventsBetween(now,+now+370*DAY,1);
+  $("fulls").innerHTML=list.map(t=>{
+    const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🌕 Fullmåne")}&dates=${gStamp(t)}/${gStamp(new Date(+t+36e5))}&details=${encodeURIComponent("Fullmåne kl. "+fTime(t))}`;
+    return`<li><span><b>${fDate(t)}</b> <span class="mute">kl. ${fTime(t)}</span></span><a href="${g}" target="_blank" rel="noopener">+ Google</a></li>`}).join("");
+}
+function ics(){
+  const now=new Date(),list=eventsBetween(now,+now+730*DAY,1),inc=$("incPer").checked,L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Maanefase//NO","CALSCALE:GREGORIAN","X-WR-CALNAME:Fullmåne"];
+  const dstr=(p,o)=>{const q=new Date(Date.UTC(p.year,p.month-1,p.day+o));return q.getUTCFullYear()+String(q.getUTCMonth()+1).padStart(2,"0")+String(q.getUTCDate()).padStart(2,"0")};
+  for(const t of list){const s=gStamp(t),p=parts(t,place.tz);
+    L.push("BEGIN:VEVENT","UID:full-"+s+"@maanefase","DTSTAMP:"+gStamp(now),"DTSTART:"+s,"DTEND:"+gStamp(new Date(+t+36e5)),"SUMMARY:🌕 Fullmåne","TRANSP:TRANSPARENT","END:VEVENT");
+    if(inc)L.push("BEGIN:VEVENT","UID:per-"+s+"@maanefase","DTSTAMP:"+gStamp(now),"DTSTART;VALUE=DATE:"+dstr(p,-win),"DTEND;VALUE=DATE:"+dstr(p,win+1),"SUMMARY:Fullmåneperiode","TRANSP:TRANSPARENT","END:VEVENT");}
+  L.push("END:VCALENDAR");return L.join("\r\n");
+}
+let dl=null;
+$("icsBtn").onclick=async()=>{
+  const txt=ics(),m=$("icsMsg");
+  if(dl){try{await dl.save({filename:"fullmaane.ics",data:txt});m.textContent="Filen er lagret. Se forklaringen under for å legge den inn.";return}
+    catch(e){if(e&&e.code==="declined"){m.textContent="Nedlastingen ble avbrutt.";return}}}
+  const ta=$("icsTxt");ta.value=txt;ta.classList.remove("hide");
+  m.textContent="Nedlasting går ikke her. Kopier teksten under, lagre den som fullmaane.ics, eller bruk «+ Google» i listen.";
+};
+if(window.claude&&window.claude.use)window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{});
+
+/* ---------- Lufttrykk og vær (Open-Meteo) ---------- */
+const WMO={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌧️",61:"🌧️",63:"🌧️",65:"🌧️",66:"🌧️",67:"🌧️",71:"🌨️",73:"🌨️",75:"❄️",77:"🌨️",80:"🌦️",81:"🌧️",82:"🌧️",85:"🌨️",86:"❄️",95:"⛈️",96:"⛈️",99:"⛈️"};
+async function weather(){
+  const box=$("wxBox");box.innerHTML='<span class="mute">Henter værvarsel …</span>';
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&hourly=pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(place.tz)}&past_days=1&forecast_days=7`;
+    const r=await fetch(u);if(!r.ok)throw 0;const w=await r.json(),P=w.hourly.pressure_msl;
+    let cells="";
+    for(let i=1;i<w.daily.time.length;i++){
+      const day=P.slice(i*24,i*24+24),mean=day.reduce((a,b)=>a+b,0)/day.length;
+      let mx=0;for(let h=i*24;h<i*24+24;h++){if(h-24>=0&&P[h]!=null&&P[h-24]!=null)mx=Math.max(mx,Math.abs(P[h]-P[h-24]))}
+      const [y,m,d]=w.daily.time[i].split("-").map(Number),dn=new Intl.DateTimeFormat("nb-NO",{weekday:"short",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,d)));
+      const cls=mx>=8?"alert":mx>=5?"warn":"",tag=mx>=8?"Rask endring":mx>=5?"Endring":"Stabilt";
+      cells+=`<div class="wd ${cls}"><div class="t">${dn}</div><div>${WMO[w.daily.weather_code[i]]||"•"}</div><div>${Math.round(w.daily.temperature_2m_max[i])}°/${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="p">${Math.round(mean)} hPa</div><div class="p">${tag}</div></div>`;
+    }
+    box.innerHTML=`<div class="wx">${cells}</div><p class="small mute" style="margin-bottom:0">Gul = lufttrykket endrer seg 5 hPa eller mer på et døgn. Rød = 8 hPa eller mer. Data fra Open-Meteo.</p>`;
+  }catch(e){
+    box.innerHTML='<p style="margin:0">Værvarselet kan ikke hentes inne i denne visningen. Det virker når appen åpnes som egen nettside. Inntil videre kan du se lufttrykket på <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a>.</p>';
+  }
+}
+
+/* ---------- Steder ---------- */
+function fillPlaces(){
+  const all=[...extra.map(e=>[e.name,e.lat,e.lon,e.tz]),...PLACES];
+  $("place").innerHTML=all.map((p,i)=>`<option value="${i}"${p[0]===place.name?" selected":""}>${p[0].replace(/[<>&"]/g,"")}</option>`).join("");
+  $("place").onchange=()=>{const p=all[+$("place").value];setPlace({name:p[0],lat:p[1],lon:p[2],tz:p[3]})};
+  if(!all.some(p=>p[0]===place.name)){extra.unshift([place.name,place.lat,place.lon,place.tz].reduce((o,v,i)=>(o[["name","lat","lon","tz"][i]]=v,o),{}));fillPlaces()}
+}
+function setPlace(p,remember){
+  place=p;store.set("place",p);
+  if(remember&&!extra.some(e=>e.name===p.name)){extra.unshift(p);extra=extra.slice(0,6);store.set("extra",extra)}
+  fillPlaces();calY=undefined;render();weather();
+}
+$("gps").onclick=()=>{
+  const m=$("msg");m.textContent="Finner posisjon …";
+  if(!navigator.geolocation){m.textContent="Posisjon er ikke tilgjengelig her. Velg fra listen eller søk.";return}
+  navigator.geolocation.getCurrentPosition(pos=>{m.textContent="";setPlace({name:"Min posisjon",lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3),tz:devTZ},true)},
+    ()=>{m.textContent="Posisjon er blokkert i denne visningen. Velg fra listen eller søk."},{timeout:10000});
+};
+$("searchF").onsubmit=async e=>{
+  e.preventDefault();const q=$("q").value.trim(),m=$("msg");if(!q)return;
+  const hit=PLACES.find(p=>p[0].toLowerCase().startsWith(q.toLowerCase()));
+  if(hit){m.textContent="";setPlace({name:hit[0],lat:hit[1],lon:hit[2],tz:hit[3]});return}
+  const ll=q.match(/^(-?\d+(?:[.,]\d+)?)[\s,;]+(-?\d+(?:[.,]\d+)?)$/);
+  if(ll){setPlace({name:q,lat:+ll[1].replace(",","."),lon:+ll[2].replace(",","."),tz:devTZ},true);m.textContent="";return}
+  m.textContent="Søker …";
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=no`);const j=await r.json();const g=j.results&&j.results[0];
+    if(!g){m.textContent="Fant ikke stedet.";return}
+    m.textContent="";setPlace({name:g.name+(g.country?", "+g.country:""),lat:+g.latitude.toFixed(3),lon:+g.longitude.toFixed(3),tz:g.timezone||devTZ},true);
+  }catch(err){m.textContent="Fritt søk virker ikke i denne visningen. Skriv koordinater, f.eks. 59.43, 10.66."}
+};
+$("pick").onchange=()=>{const v=$("pick").value;if(!v)return;const[y,m,d]=v.split("-").map(Number);selDate=new Date(+midnight(y,m,d,place.tz)+12*36e5);calY=y;calM=m;render()};
+$("todayBtn").onclick=()=>{selDate=null;calY=undefined;render()};
+$("win").value=String(win);$("win").onchange=()=>{win=+$("win").value;store.set("win",win);render()};
+
+/* ---------- Stjerner ---------- */
+{let s="",x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=0;i<140;i++)s+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.6+.2).toFixed(2)}"/>`;$("stars").innerHTML=s}
+
+fillPlaces();render();weather();
+setInterval(()=>{if(!selDate)render()},10*6e4);
+}
+</script>
+</body>
+</html>
