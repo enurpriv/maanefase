@@ -93,6 +93,7 @@ textarea{width:100%;height:120px;background:var(--bg2);color:var(--ink);border:1
     </div>
     <span class="pill" id="status"></span>
     <div class="row small"><span>Måne opp <b id="rise"></b></span><span>Måne ned <b id="set"></b></span></div>
+    <div class="row small"><span>☀️ Sol opp <b id="srise"></b></span><span>Sol ned <b id="sset"></b></span><span>Dagens lengde <b id="dlen"></b> <span class="mute" id="ddiff"></span></span></div>
     <div class="ctrl small" style="margin-top:12px">
       <label for="pick">Se en annen dag:</label><input type="date" id="pick">
       <button id="todayBtn">I dag</button>
@@ -226,6 +227,18 @@ function moonTimes(y,mo,dd){
   const r={};if(rise!==undefined)r.rise=new Date(+t+rise*36e5);if(set!==undefined)r.set=new Date(+t+set*36e5);
   if(rise===undefined&&set===undefined)r[ye>0?"up":"down"]=true;return r;
 }
+/* ---------- Soloppgang og solnedgang (etter SunCalc) ---------- */
+function sunTimes(date){
+  const J0=0.0009,lw=-R*place.lon,phi=R*place.lat,d=days(date);
+  const n=Math.round(d-J0-lw/(2*Math.PI)),ds=J0+lw/(2*Math.PI)+n;
+  const M=R*(357.5291+0.98560028*ds),C=R*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+R*102.9372+Math.PI;
+  const dc=dec(L,0),transit=s=>2451545+s+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  const noon=transit(ds),x=(Math.sin(-0.833*R)-Math.sin(phi)*Math.sin(dc))/(Math.cos(phi)*Math.cos(dc));
+  if(x>1)return{night:true};if(x<-1)return{day:true};
+  const set=transit(J0+(Math.acos(x)+lw)/(2*Math.PI)+n),rise=noon-(set-noon),toD=j=>new Date((j-2440587.5)*DAY);
+  return{rise:toD(rise),set:toD(set),len:(set-rise)*1440};
+}
+const hm=m=>Math.floor(m/60)+" t "+Math.round(m%60)+" min";
 function phaseName(p){
   if(p<0.03||p>0.97)return"Nymåne";if(p<0.22)return"Voksende månesigd";if(p<0.28)return"Halvmåne, første kvarter";
   if(p<0.47)return"Voksende, nesten full";if(p<0.53)return"Fullmåne";if(p<0.72)return"Avtagende etter fullmåne";
@@ -272,6 +285,12 @@ function render(){
   const mt=moonTimes(tp.year,tp.month,tp.day);
   $("rise").textContent=mt.rise?fTime(mt.rise):mt.up?"oppe hele døgnet":"–";
   $("set").textContent=mt.set?fTime(mt.set):mt.down?"under horisonten hele døgnet":"–";
+  const sn=sunTimes(noon),sy=sunTimes(new Date(+noon-DAY));
+  $("srise").textContent=sn.rise?fTime(sn.rise):sn.night?"mørketid":"midnattssol";
+  $("sset").textContent=sn.set?fTime(sn.set):"–";
+  $("dlen").textContent=sn.len?hm(sn.len):sn.night?"0 t":"24 t";
+  const df=sn.len&&sy.len?sn.len-sy.len:null,abs=Math.abs(df),sg=df>0?"+":"−";
+  $("ddiff").textContent=df===null?"":abs<1?"("+sg+Math.round(abs*60)+" sek fra i går)":"("+sg+Math.round(abs)+" min fra i går)";
   $("pick").value=`${tp.year}-${String(tp.month).padStart(2,"0")}-${String(tp.day).padStart(2,"0")}`;
   if(calY===undefined){calY=tp.year;calM=tp.month}
   renderCal(today);renderFulls();
