@@ -1,23 +1,28 @@
 # Månefase
 
-**Adresse:** https://enurpriv.github.io/maanefase/
+**Adresse:** https://enurpriv.github.io/maanefase/  
+**Delekopi:** https://maanefase.enurr.workers.dev (oppdateres automatisk)  
+**Versjon:** 1.0
 
 ## Hva programmet gjør
 En nettside (som kan installeres som app på mobilen) som viser:
-- månefasen i dag, og dager til og siden fullmåne
+- månefasen i dag, og dager til og siden fullmåne, med fullmåneperiode du velger selv
+- når månen og sola står opp og går ned, og hvor lang dagen er
 - månekalender og de neste fullmånene
 - lufttrykk med varsel ved raske endringer (værdata fra Open-Meteo)
 - en kalenderfil med fullmåner som kan legges inn i Google Kalender
+- **Hjelp (gul «?» øverst til høyre):** faner med Kom i gang, Månen, Sol og dagslys, Vær og lufttrykk, Kalender, Steder, Tips og personvern. Nederst står «Et Enur-program · versjon 1.0».
 
-Standardsted er Moss. Andre steder kan søkes opp, eller finnes med «Finn meg».
+Standardsted er Moss (også i delekopien). Andre steder kan velges, søkes opp, eller finnes med «Finn meg».
 
 ## Filer
 | Fil | Hva den er |
 | --- | --- |
-| `index.html` | Selve programmet |
+| `index.html` | Selve programmet. Versjonen står i konstanten `VERSJON`, standardstedet i `STANDARDSTED`. |
 | `manifest.json`, `icon-192.png`, `icon-512.png`, `sw.js` | Gjør at siden kan installeres som app med måneikon |
+| `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 
 ## Status
-I bruk. Installert som app på Samsung Fold.
+I bruk, installert som app på Samsung Fold. Laget 7.12.2026. Sol opp/ned lagt til 24.12.2026. Versjon 1.0 (25.12.2026): hjelpevindu med signatur, versjonsnummer og automatisk delekopi på Cloudflare. Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

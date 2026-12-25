@@ -59,15 +59,33 @@ a{color:var(--amber)}
 textarea{width:100%;height:120px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:12px}
 .hide{display:none}
 #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+.hjelpknapp{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;background:var(--amber);color:#1b1300;font:800 1.3rem/1 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.hjelpknapp:hover{background:#ffcb5c}
+.hode{position:relative;padding-right:calc(max(5vw,16px) + 56px)}
+.hode .hjelpknapp{position:absolute;top:clamp(20px,4vw,48px);right:max(5vw,16px)}
+dialog{width:min(640px,94vw);max-height:88vh;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);padding:18px 20px}
+dialog::backdrop{background:rgba(4,8,20,.7)}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dtop h2{margin:0}
+.lukk{width:44px;padding:0;font-size:1.3rem}
+.faner{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px 0;padding-bottom:4px}
+.faner button{flex:none;border-radius:20px;padding:7px 13px;font-weight:600;font-size:14px;min-height:38px}
+.faner button.valgt{background:var(--amber);border-color:var(--amber);color:#1b1300}
+.fane h3{font-size:16px;margin:14px 0 4px}
+.fane p,.fane li{font-size:15px;line-height:1.55}
+.fane ul{padding-left:20px;margin:6px 0}
+.sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:right;font-weight:600;color:var(--mute);font-size:14px}
 @media(max-width:700px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{max-width:300px}.day{min-height:54px}.day svg{width:24px;height:24px}}
 @media(prefers-reduced-motion:no-preference){#moonSvg{animation:rise 1.2s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
 </style>
 </head>
 <body>
 <svg id="stars" aria-hidden="true"></svg>
+<dialog id="hjelp" aria-labelledby="hjelpTittel"></dialog>
 
-<div class="band top">
+<div class="band top hode">
   <h1>Månefase</h1>
+  <button class="hjelpknapp" id="hjelpBtn" title="Hjelp og informasjon" aria-label="Hjelp og informasjon">?</button>
   <div class="ctrl">
     <select id="place" aria-label="Sted"></select>
     <button id="gps">📍 Finn meg</button>
@@ -152,7 +170,10 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-let place=store.get("place",{name:"Moss",lat:59.434,lon:10.659,tz:"Europe/Oslo"});
+const VERSJON="1.0";
+const STANDARDSTED="Moss";
+const std=PLACES.find(p=>p[0]===STANDARDSTED)||PLACES[0];
+let place=store.get("place",{name:std[0],lat:std[1],lon:std[2],tz:std[3]});
 let extra=store.get("extra",[]);
 let win=store.get("win",2);
 let selDate=null, calY, calM;
@@ -409,6 +430,78 @@ $("win").value=String(win);$("win").onchange=()=>{win=+$("win").value;store.set(
 
 /* ---------- Stjerner ---------- */
 {let s="",x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=0;i<140;i++)s+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.6+.2).toFixed(2)}"/>`;$("stars").innerHTML=s}
+
+/* ---------- Hjelp ---------- */
+const HJELP=[
+ ["start","Kom i gang",()=>`
+  <p>Månefase viser hvordan månen står i dag, hvor lenge det er til og siden fullmåne, og hvordan vær og lufttrykk blir de neste dagene. Alt regnes ut for stedet du har valgt.</p>
+  <h3>Første gang</h3>
+  <ul><li>Velg sted i lista øverst, søk etter et sted, eller trykk «📍 Finn meg».</li>
+  <li>Stedet huskes til neste gang, bare i din egen nettleser.</li>
+  <li>Bla nedover for vær, månekalender, neste fullmåner og kalenderfil.</li></ul>
+  <h3>Som app på mobilen</h3>
+  <p>Åpne siden i Chrome, trykk på de tre prikkene og velg «Installer og lag en snarvei» og så «Installer». Da får du et måneikon på startskjermen, og siden åpner uten adressefelt.</p>`],
+ ["mane","Månen",()=>`
+  <h3>Bildet og fasen</h3>
+  <p>Det store bildet viser hvor mye av månen som er opplyst, og fra hvilken side. Står du sør for ekvator, snus bildet slik månen ser ut der.</p>
+  <ul><li><b>Voksende</b>: lyset øker mot fullmåne (lys på høyre side i Norge).</li>
+  <li><b>Avtagende</b>: lyset minker mot nymåne (lys på venstre side).</li>
+  <li>Prosenten er hvor stor del av månen som er opplyst.</li></ul>
+  <h3>Dager til og siden fullmåne</h3>
+  <p>Tallene teller hele kalenderdager. Under står dato og klokkeslett for selve fullmånen. Fullmånetidene regnes ut med kjente astronomiske formler (Meeus) og er nøyaktige til noen minutter.</p>
+  <h3>Fullmåneperioden</h3>
+  <p>Merket under tallene sier om du er i en fullmåneperiode. Hvor mange dager før og etter fullmåne perioden varer, velger du nederst under «Innstilling» (1–4 dager). Perioden vises også med gul farge i kalenderen.</p>
+  <h3>Måne opp og ned</h3>
+  <p>Klokkeslettene gjelder stedet du har valgt. Noen dager står månen ikke opp eller går ikke ned, og da står det i stedet.</p>`],
+ ["sol","Sol og dagslys",()=>`
+  <p>Under månetidene står når sola står opp og går ned, og hvor lang dagen er.</p>
+  <ul><li>Tallet i parentes er hvor mye lengre eller kortere dagen er enn i går.</li>
+  <li><b>Mørketid</b>: sola kommer ikke over horisonten den dagen (for eksempel i Tromsø midtvinters).</li>
+  <li><b>Midnattssol</b>: sola går ikke ned.</li></ul>
+  <p>Tidene regnes for når kanten av sola er ved horisonten, med vanlig lysbrytning tatt med. De kan avvike et par minutter fra andre tjenester.</p>`],
+ ["vaer","Vær og lufttrykk",()=>`
+  <p>Ruten viser de neste sju dagene: værsymbol, høyeste og laveste temperatur, gjennomsnittlig lufttrykk og om trykket endrer seg.</p>
+  <ul><li><b>Stabilt</b>: trykket endrer seg mindre enn 5 hPa på et døgn.</li>
+  <li><b>Gul – Endring</b>: 5 hPa eller mer på et døgn.</li>
+  <li><b>Rød – Rask endring</b>: 8 hPa eller mer på et døgn.</li></ul>
+  <p>Endringen måles som største forskjell mellom samme klokkeslett to døgn på rad. Et dypt lavtrykk som passerer, kan gi flere røde dager etter hverandre.</p>
+  <p>Værdata hentes fra Open-Meteo, en gratis værtjeneste. Uten nett vises ikke værvarselet, men alt om månen og sola virker.</p>`],
+ ["kal","Kalender",()=>`
+  <h3>Månekalenderen</h3>
+  <ul><li>Hver dag har et lite bilde av månen den dagen.</li>
+  <li>Gul ramme er fullmåne, svak gul er fullmåneperioden, hvit ramme er i dag.</li>
+  <li>Bla med ‹ og ›. Trykk på en dag for å se den øverst, eller velg dato under «Se en annen dag». «I dag» tar deg tilbake.</li></ul>
+  <h3>Neste fullmåner</h3>
+  <p>Lista viser fullmånene det neste året. «+ Google» åpner Google Kalender med fullmånen ferdig utfylt.</p>
+  <h3>Kalenderfil</h3>
+  <p>«Last ned kalenderfil» lager én fil med alle fullmåner de neste to årene, med 🌕 på riktig dag. Kryss av for å ta med fullmåneperioden som heldagshendelse.</p>
+  <ul><li><b>PC</b>: calendar.google.com → tannhjulet → Innstillinger → Importer og eksporter → velg filen.</li>
+  <li><b>Samsung</b>: åpne filen fra «Mine filer» med Samsung Kalender og velg Google-kontoen.</li></ul>
+  <p>Endrer du lengden på perioden senere, må filen lages og importeres på nytt.</p>`],
+ ["steder","Steder",()=>`
+  <ul><li><b>Lista</b>: rundt 30 steder i Norge og utlandet. Klokkeslett vises i stedets egen tid.</li>
+  <li><b>Søk</b>: skriv et stedsnavn og trykk «Søk». Du kan også skrive koordinater, for eksempel 59.43, 10.66.</li>
+  <li><b>Finn meg</b>: bruker posisjonen til mobilen eller PC-en. Første gang spør nettleseren om lov.</li>
+  <li>Steder du har søkt opp, legges øverst i lista.</li></ul>
+  <p>Selve månefasen er lik over hele jorda. Stedet avgjør klokkeslett, når månen og sola står opp og går ned, og været.</p>`],
+ ["tips","Tips og personvern",()=>`
+  <ul><li>Siden oppdaterer seg selv hvert tiende minutt mens den er åpen.</li>
+  <li>Bruk kalenderen til å se om en reise eller avtale havner i en fullmåneperiode.</li>
+  <li>Alt du velger, lagres bare i din egen nettleser. Ingenting sendes om deg. Det eneste som hentes fra nettet, er værvarselet og stedssøk.</li>
+  <li>Tømmer du nettleserdata, går stedet og innstillingene tilbake til standard.</li></ul>`]
+];
+function visHjelp(fane){
+  fane=fane||"start";const h=HJELP.find(x=>x[0]===fane)||HJELP[0],d=$("hjelp");
+  d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
+   <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
+   <div class="fane">${h[2]()}</div>
+   <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`;
+  d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
+  $("lukkHjelp").onclick=()=>d.close();
+  if(!d.open)d.showModal();
+}
+$("hjelpBtn").onclick=()=>visHjelp();
+$("hjelp").addEventListener("click",e=>{if(e.target===$("hjelp"))$("hjelp").close()});
 
 fillPlaces();render();weather();
 setInterval(()=>{if(!selDate)render()},10*6e4);
