@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/maanefase/  
 **Delekopi:** https://maanefase.enurr.workers.dev (oppdateres automatisk)  
-**Versjon:** 1.0
+**Versjon:** 1.1
 
 ## Hva programmet gjør
 En nettside (som kan installeres som app på mobilen) som viser:
@@ -11,7 +11,7 @@ En nettside (som kan installeres som app på mobilen) som viser:
 - månekalender og de neste fullmånene
 - lufttrykk med varsel ved raske endringer (værdata fra Open-Meteo)
 - en kalenderfil med fullmåner som kan legges inn i Google Kalender
-- **Hjelp (gul «?» øverst til høyre):** faner med Kom i gang, Månen, Sol og dagslys, Vær og lufttrykk, Kalender, Steder, Tips og personvern. Nederst står «Et Enur-program · versjon 1.0».
+- **Hjelp (gul «?» øverst til høyre):** faner med Kom i gang, Månen, Sol og dagslys, Vær og lufttrykk, Kalender, Steder, Tips og personvern. Nederst står «Et Enur-program · versjon 1.1 · Vær hentet …» med tidspunktet for siste henting av værdata.
 
 Standardsted er Moss (også i delekopien). Andre steder kan velges, søkes opp, eller finnes med «Finn meg».
 
@@ -23,6 +23,6 @@ Standardsted er Moss (også i delekopien). Andre steder kan velges, søkes opp, 
 | `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 
 ## Status
-I bruk, installert som app på Samsung Fold. Laget 7.12.2026. Sol opp/ned lagt til 24.12.2026. Versjon 1.0 (25.12.2026): hjelpevindu med signatur, versjonsnummer og automatisk delekopi på Cloudflare. Versjonsnummeret økes ved hver endring.
+I bruk, installert som app på Samsung Fold. Laget 7.12.2026. Sol opp/ned lagt til 24.12.2026. Versjon 1.0 (25.12.2026): hjelpevindu med signatur, versjonsnummer og automatisk delekopi på Cloudflare. Versjon 1.1 (25.12.2026): viser når vær og lufttrykk sist ble hentet. Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

@@ -170,7 +170,9 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.0";
+const VERSJON="1.1";
+let hentet=null; // når værvarselet sist ble hentet
+const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
 const STANDARDSTED="Moss";
 const std=PLACES.find(p=>p[0]===STANDARDSTED)||PLACES[0];
 let place=store.get("place",{name:std[0],lat:std[1],lon:std[2],tz:std[3]});
@@ -388,7 +390,8 @@ async function weather(){
       const cls=mx>=8?"alert":mx>=5?"warn":"",tag=mx>=8?"Rask endring":mx>=5?"Endring":"Stabilt";
       cells+=`<div class="wd ${cls}"><div class="t">${dn}</div><div>${WMO[w.daily.weather_code[i]]||"•"}</div><div>${Math.round(w.daily.temperature_2m_max[i])}°/${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="p">${Math.round(mean)} hPa</div><div class="p">${tag}</div></div>`;
     }
-    box.innerHTML=`<div class="wx">${cells}</div><p class="small mute" style="margin-bottom:0">Gul = lufttrykket endrer seg 5 hPa eller mer på et døgn. Rød = 8 hPa eller mer. Data fra Open-Meteo.</p>`;
+    hentet=new Date();
+    box.innerHTML=`<div class="wx">${cells}</div><p class="small mute" style="margin-bottom:0">Gul = lufttrykket endrer seg 5 hPa eller mer på et døgn. Rød = 8 hPa eller mer. Data fra Open-Meteo. ${hentetTekst()}.</p>`;
   }catch(e){
     box.innerHTML='<p style="margin:0">Værvarselet kan ikke hentes inne i denne visningen. Det virker når appen åpnes som egen nettside. Inntil videre kan du se lufttrykket på <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a>.</p>';
   }
@@ -465,7 +468,7 @@ const HJELP=[
   <li><b>Gul – Endring</b>: 5 hPa eller mer på et døgn.</li>
   <li><b>Rød – Rask endring</b>: 8 hPa eller mer på et døgn.</li></ul>
   <p>Endringen måles som største forskjell mellom samme klokkeslett to døgn på rad. Et dypt lavtrykk som passerer, kan gi flere røde dager etter hverandre.</p>
-  <p>Værdata hentes fra Open-Meteo, en gratis værtjeneste. Uten nett vises ikke værvarselet, men alt om månen og sola virker.</p>`],
+  <p>Værdata hentes fra Open-Meteo, en gratis værtjeneste, hver gang du åpner appen eller bytter sted. Når det sist ble hentet, står under værruten og nederst her i hjelpen. Uten nett vises ikke værvarselet, men alt om månen og sola virker.</p>`],
  ["kal","Kalender",()=>`
   <h3>Månekalenderen</h3>
   <ul><li>Hver dag har et lite bilde av månen den dagen.</li>
@@ -495,7 +498,7 @@ function visHjelp(fane){
   d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
    <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
    <div class="fane">${h[2]()}</div>
-   <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`;
+   <p class="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
   d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
   $("lukkHjelp").onclick=()=>d.close();
   if(!d.open)d.showModal();
