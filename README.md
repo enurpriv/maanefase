@@ -26,3 +26,8 @@ Standardsted er Moss (også i delekopien). Andre steder kan velges, søkes opp, 
 I bruk, installert som app på Samsung Fold. Laget 7.12.2026. Sol opp/ned lagt til 24.12.2026. Versjon 1.0 (25.12.2026): hjelpevindu med signatur, versjonsnummer og automatisk delekopi på Cloudflare. Versjon 1.1 (25.12.2026): viser når vær og lufttrykk sist ble hentet. Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
+
+## Besøkstelling (fra versjon 1.2)
+Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.

@@ -170,7 +170,7 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.1";
+const VERSJON="1.2";
 let hentet=null; // når værvarselet sist ble hentet
 const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
 const STANDARDSTED="Moss";
@@ -490,7 +490,7 @@ const HJELP=[
  ["tips","Tips og personvern",()=>`
   <ul><li>Siden oppdaterer seg selv hvert tiende minutt mens den er åpen.</li>
   <li>Bruk kalenderen til å se om en reise eller avtale havner i en fullmåneperiode.</li>
-  <li>Alt du velger, lagres bare i din egen nettleser. Ingenting sendes om deg. Det eneste som hentes fra nettet, er værvarselet og stedssøk.</li>
+  <li>Alt du velger, lagres bare i din egen nettleser. Ingenting av det sendes noe sted. Værvarselet og stedssøk hentes fra nettet.</li>
   <li>Tømmer du nettleserdata, går stedet og innstillingene tilbake til standard.</li></ul>`]
 ];
 function visHjelp(fane){
@@ -498,7 +498,7 @@ function visHjelp(fane){
   d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
    <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
    <div class="fane">${h[2]()}</div>
-   <p class="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
+   <!-- telling-hjelp --><p class="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
   d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
   $("lukkHjelp").onclick=()=>d.close();
   if(!d.open)d.showModal();
@@ -511,5 +511,6 @@ setInterval(()=>{if(!selDate)render()},10*6e4);
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
+<!-- telling-kode -->
 </body>
 </html>
