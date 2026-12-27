@@ -75,6 +75,31 @@ dialog::backdrop{background:rgba(4,8,20,.7)}
 .fane p,.fane li{font-size:15px;line-height:1.55}
 .fane ul{padding-left:20px;margin:6px 0}
 .sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:right;font-weight:600;color:var(--mute);font-size:14px}
+/* Tilbakemelding og hjelpevindu: bare innholdet ruller, knappen nederst er alltid synlig */
+#hjelp[open],#tbVindu[open]{display:flex;flex-direction:column;overflow:hidden}
+#hjelp>*,#tbVindu>*{flex:none}
+#hjelp .fane,#tbVindu .tbinn{flex:0 1 auto;overflow-y:auto}
+#tbKnapp{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:#1f7a4a;color:#fff;font-weight:700}
+#hjelp .sig{margin-top:12px}
+#tbVindu [hidden]{display:none}
+#tbVindu p{margin:6px 0 8px}
+#tbVindu :is(textarea,input):focus-visible{outline-offset:-3px}
+#tbVindu .liten{font-size:14px;color:var(--mute)}
+#tbVindu .tbepost{margin:2px 0 4px;color:var(--ink)}
+.tbtyper{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.tbtyper label{border:2px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tbtyper label:has(input:checked){background:#ffd23f;border-color:#ffd23f;color:#3a2a00;font-weight:700}
+.tbtyper input{margin:0;min-height:0}
+#tbTekst,#tbEpost{display:block;width:100%;font:inherit;font-size:16px;padding:10px;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#tbTekst{min-height:90px;resize:vertical}
+.tbfelle{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#tbStatus{min-height:1.4em}
+#tbStatus.feil{color:var(--red);font-weight:600}
+.tbtakk{text-align:center;padding:14px 0 6px}
+.tbtakk .stor{font-size:2.6rem;margin:0}
+.tbvalg{display:flex;gap:10px;margin-top:8px}
+.tbvalg button{flex:1;min-height:48px;font-weight:700}
+.tbvalg #tbSend{background:var(--amber);border-color:var(--amber);color:#1b1300}
 @media(max-width:700px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{max-width:300px}.day{min-height:54px}.day svg{width:24px;height:24px}}
 @media(prefers-reduced-motion:no-preference){#moonSvg{animation:rise 1.2s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
 </style>
@@ -82,6 +107,35 @@ dialog::backdrop{background:rgba(4,8,20,.7)}
 <body>
 <svg id="stars" aria-hidden="true"></svg>
 <dialog id="hjelp" aria-labelledby="hjelpTittel"></dialog>
+<dialog id="tbVindu" aria-labelledby="tbTittel">
+    <div class="dtop"><h2 id="tbTittel">Gi tilbakemelding</h2><button class="lukk" id="tbLukk" aria-label="Lukk">✕</button></div>
+    <div class="tbinn">
+    <div id="tbSkjema">
+      <p>Har du funnet en feil, har du et forslag, eller er det noe du liker? Skriv det her, så kommer det fram til den som har laget programmet.</p>
+      <div class="tbtyper" role="radiogroup" aria-label="Hva gjelder det?">
+        <label><input type="radio" name="tbType" value="feil"> 🐞 Feil</label>
+        <label><input type="radio" name="tbType" value="forslag" checked> 💡 Forslag</label>
+        <label><input type="radio" name="tbType" value="ros"> 👍 Ros</label>
+        <label><input type="radio" name="tbType" value="annet"> 💬 Annet</label>
+      </div>
+      <label for="tbTekst"><b>Din melding</b></label>
+      <textarea id="tbTekst" maxlength="4000" placeholder="Skriv så konkret du kan. Ved feil: hva gjorde du, og hva skjedde?"></textarea>
+      <p class="liten" id="tbTeller">0 av 4000 tegn</p>
+      <label for="tbEpost"><b>E-post</b> (frivillig, kan stå tomt)</label>
+      <p class="liten tbepost"><b>Tilbakemeldingen fungerer like fint uten e-post.</b> Skriv den bare hvis du vil åpne for et svar. Det er ikke sikkert du får svar.</p>
+      <input type="email" id="tbEpost" maxlength="120" placeholder="navn@eksempel.no" autocomplete="email">
+      <div class="tbfelle" aria-hidden="true"><label>Nettside <input type="text" id="tbFelle" tabindex="-1" autocomplete="off"></label></div>
+      <p class="liten">Med meldingen følger programnavn, versjon, nettlesertype og land. Ikke skriv passord eller andre personlige opplysninger. Les mer under «Personvern» i hjelpen.</p>
+      <p id="tbStatus" role="status"></p>
+    </div>
+    <div id="tbTakk" class="tbtakk" hidden>
+      <p class="stor">🙏</p>
+      <h3>Takk! Meldingen er sendt.</h3>
+      <p>Den blir lest. Skrev du e-post, kan det hende du får svar, men det er ikke sikkert.</p>
+    </div>
+    </div>
+    <div class="tbvalg"><button id="tbAvbryt">Avbryt</button><button id="tbSend">Send</button></div>
+</dialog>
 
 <div class="band top hode">
   <h1>Månefase</h1>
@@ -170,7 +224,7 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.2";
+const VERSJON="1.3";
 let hentet=null; // når værvarselet sist ble hentet
 const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
 const STANDARDSTED="Moss";
@@ -487,24 +541,74 @@ const HJELP=[
   <li><b>Finn meg</b>: bruker posisjonen til mobilen eller PC-en. Første gang spør nettleseren om lov.</li>
   <li>Steder du har søkt opp, legges øverst i lista.</li></ul>
   <p>Selve månefasen er lik over hele jorda. Stedet avgjør klokkeslett, når månen og sola står opp og går ned, og været.</p>`],
- ["tips","Tips og personvern",()=>`
+ ["tips","Tips",()=>`
   <ul><li>Siden oppdaterer seg selv hvert tiende minutt mens den er åpen.</li>
   <li>Bruk kalenderen til å se om en reise eller avtale havner i en fullmåneperiode.</li>
-  <li>Alt du velger, lagres bare i din egen nettleser. Ingenting av det sendes noe sted. Værvarselet og stedssøk hentes fra nettet.</li>
-  <li>Tømmer du nettleserdata, går stedet og innstillingene tilbake til standard.</li></ul>`]
+  <li>Alt du velger, lagres bare i din egen nettleser. Hva som sendes når været hentes, står under «Personvern».</li>
+  <li>Tømmer du nettleserdata, går stedet og innstillingene tilbake til standard.</li></ul>`],
+ ["personvern","Personvern",()=>`
+  <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding.</p>
+  <h3>Det som blir på din enhet</h3>
+  <p>Stedet, stedene du har søkt opp og innstillingene lagres bare i nettleseren din.</p>
+  <h3>Sted og vær</h3>
+  <p>Værvarselet hentes fra værtjenesten Open-Meteo. Da får de koordinatene til stedet du har valgt, og IP-adressen din. Søker du etter et sted som ikke er i lista, sendes søkeordet også dit.</p>
+  <p>Trykker du «Finn meg», spør nettleseren om lov først. Posisjonen rundes av til rundt 100 meter og sendes til Open-Meteo for å hente været. Vi får den ikke.</p>
+  <!-- telling-hjelp -->
+  <h3>Hvis du sender en tilbakemelding</h3>
+  <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Meldingene lagres hos en amerikansk nettjeneste.</p>
+  <p><b>E-post er frivillig.</b> Tilbakemeldinger fungerer like fint uten. Skriv den bare hvis du vil åpne for et svar, men det er ikke sikkert du får det. Adressen knyttes kun til den ene tilbakemeldingen, og blir ikke samlet eller brukt på noen annen måte.</p>
+  <h3>Skrifttyper fra Google</h3>
+  <p>Bokstavene på siden hentes fra Google. Da får Google IP-adressen din, slik et nettsted alltid gjør når det sender noe til deg.</p>
+  <h3>Slik er det i dag</h3>
+  <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>`]
 ];
 function visHjelp(fane){
   fane=fane||"start";const h=HJELP.find(x=>x[0]===fane)||HJELP[0],d=$("hjelp");
   d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
    <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
    <div class="fane">${h[2]()}</div>
-   <!-- telling-hjelp --><p class="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
+   <button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button>
+   <p class="sig" id="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
   d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
   $("lukkHjelp").onclick=()=>d.close();
+  $("tbKnapp").onclick=()=>{d.close();aapneTilbake()};
   if(!d.open)d.showModal();
+  const rad=d.querySelector(".faner"),valgt=rad.querySelector(".valgt");   // hold den valgte fanen synlig
+  rad.scrollLeft=valgt.offsetLeft-rad.offsetLeft-(rad.clientWidth-valgt.offsetWidth)/2;
 }
 $("hjelpBtn").onclick=()=>visHjelp();
 $("hjelp").addEventListener("click",e=>{if(e.target===$("hjelp"))$("hjelp").close()});
+
+/* ---------- Tilbakemelding ---------- */
+const TB_ADRESSE = "https://tilbakemelding.enurr.workers.dev/send";
+function aapneTilbake() {
+  $("tbSkjema").hidden = false; $("tbTakk").hidden = true; $("tbSend").hidden = false;
+  $("tbAvbryt").textContent = "Avbryt"; $("tbStatus").textContent = ""; $("tbStatus").className = "";
+  $("tbSend").disabled = false; $("tbVindu").showModal(); $("tbTekst").focus();
+}
+$("tbLukk").onclick = $("tbAvbryt").onclick = () => $("tbVindu").close();
+$("tbTekst").oninput = () => { $("tbTeller").textContent = $("tbTekst").value.length + " av 4000 tegn"; };
+$("tbSend").onclick = async () => {
+  const st = $("tbStatus"), tekst = $("tbTekst").value.trim(), epost = $("tbEpost").value.trim();
+  st.className = "feil";
+  if (tekst.length < 5) { st.textContent = "Skriv litt mer før du sender."; $("tbTekst").focus(); return; }
+  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = "E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt."; return; }
+  st.className = ""; st.textContent = "Sender …"; $("tbSend").disabled = true;
+  const type = (document.querySelector('input[name="tbType"]:checked') || {}).value || "annet";
+  try {
+    const svar = await fetch(TB_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ program: "Månefase", versjon: VERSJON, type, tekst, epost,
+                             nettleser: navigator.userAgent.slice(0, 200), nettside: $("tbFelle").value }) });
+    const d = await svar.json().catch(() => ({}));
+    if (!svar.ok || !d.ok) throw new Error(d.feil || "Meldingen kom ikke fram.");
+    $("tbTekst").value = ""; $("tbEpost").value = ""; $("tbTeller").textContent = "0 av 4000 tegn";
+    $("tbSkjema").hidden = true; $("tbTakk").hidden = false; $("tbSend").hidden = true; $("tbAvbryt").textContent = "Lukk";
+  } catch (e) {
+    st.className = "feil";
+    st.textContent = (e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message) + " Teksten din er tatt vare på.";
+  } finally { $("tbSend").disabled = false; }
+};
+$("tbVindu").addEventListener("click", e => { if (e.target === $("tbVindu")) $("tbVindu").close(); });
 
 fillPlaces();render();weather();
 setInterval(()=>{if(!selDate)render()},10*6e4);
