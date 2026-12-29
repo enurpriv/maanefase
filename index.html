@@ -104,6 +104,12 @@ dialog::backdrop{background:rgba(4,8,20,.7)}
 .tbvalg #tbSend{background:var(--amber);border-color:var(--amber);color:#1b1300}
 @media(max-width:700px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{max-width:300px}.day{min-height:54px}.day svg{width:24px;height:24px}}
 @media(prefers-reduced-motion:no-preference){#moonSvg{animation:rise 1.2s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+.tomrad{display:flex;flex-wrap:wrap;gap:0 8px;flex:none;margin:12px 0 0}
+.tomrad #tbKnapp{flex:1;width:auto;margin:0}
+.tomrad #tommel{flex:none;width:62px;min-height:48px;margin:0;padding:0;border:0;border-radius:14px;background:#ece8df;color:#222;font-size:23px;line-height:1;cursor:pointer}
+.tomrad #tommel[aria-pressed=true]{background:#bfe8cd;box-shadow:inset 0 0 0 3px #1f7a4c}
+.tomrad #tommelSvar{flex-basis:100%;margin:6px 0 0;font-size:15px;font-weight:600;text-align:center}
+.tomrad #tommelSvar:empty{display:none}
 </style>
 </head>
 <body>
@@ -226,7 +232,7 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.4";
+const VERSJON="1.5";
 let hentet=null; // når værvarselet sist ble hentet
 const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
 const STANDARDSTED="Oslo";
@@ -559,6 +565,8 @@ const HJELP=[
   <h3>Hvis du sender en tilbakemelding</h3>
   <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Meldingene lagres hos en amerikansk nettjeneste.</p>
   <p><b>E-post er frivillig.</b> Tilbakemeldinger fungerer like fint uten. Skriv den bare hvis du vil åpne for et svar, men det er ikke sikkert du får det. Adressen knyttes kun til den ene tilbakemeldingen, og blir ikke samlet eller brukt på noen annen måte.</p>
+  <h3>Hvis du gir tommel opp</h3>
+  <p>Da får vi vite at programmet har fått én tommel opp til, og ingenting om hvem som ga den. Antallet lagres hos Cloudflare og kan vises på Enurs verksted. Nettleseren din husker at du har trykket. Trykk en gang til for å ta tommelen tilbake.</p>
   <h3>Slik er det i dag</h3>
   <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>`]
 ];
@@ -567,7 +575,7 @@ function visHjelp(fane){
   d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
    <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
    <div class="fane">${h[2]()}</div>
-   <button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button>
+   <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="${tommelGitt}" aria-label="Tommel opp for Månefase" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
    <p class="sig" id="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
   d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
   $("lukkHjelp").onclick=()=>d.close();
@@ -580,6 +588,33 @@ $("hjelpBtn").onclick=()=>visHjelp();
 $("hjelp").addEventListener("click",e=>{if(e.target===$("hjelp"))$("hjelp").close()});
 
 /* ---------- Tilbakemelding ---------- */
+// ---------- Tommel opp ----------
+// Bare programnavnet sendes. Nettleseren husker at tommelen er gitt, og et nytt trykk tar den tilbake.
+const TOMMEL_ADRESSE = "https://tilbakemelding.enurr.workers.dev/tommel", TOMMEL_NOKKEL = "maanefase-tommel";
+let tommelGitt = false, tommelSender = false;
+try { tommelGitt = localStorage.getItem(TOMMEL_NOKKEL) === "1"; } catch (e) {}
+function visTommel(tekst) {
+  const knapp = document.getElementById("tommel"), felt = document.getElementById("tommelSvar");
+  if (knapp) knapp.setAttribute("aria-pressed", tommelGitt);
+  if (felt) felt.textContent = tekst;
+}
+async function giTommel() {
+  if (tommelSender) return;
+  tommelSender = true;
+  try {
+    const svar = await fetch(TOMMEL_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ program: "maanefase", angre: tommelGitt }) });
+    const d = await svar.json().catch(() => ({}));
+    if (!svar.ok || !d.ok) throw new Error(d.feil || "Tommelen kom ikke fram.");
+    tommelGitt = !tommelGitt;
+    try { if (tommelGitt) localStorage.setItem(TOMMEL_NOKKEL, "1"); else localStorage.removeItem(TOMMEL_NOKKEL); } catch (e) {}
+    visTommel(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake.");
+  } catch (e) {
+    visTommel(e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message);
+  } finally { tommelSender = false; }
+}
+document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTommel(); });
+
 const TB_ADRESSE = "https://tilbakemelding.enurr.workers.dev/send";
 function aapneTilbake() {
   $("tbSkjema").hidden = false; $("tbTakk").hidden = true; $("tbSend").hidden = false;
