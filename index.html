@@ -76,6 +76,7 @@ dialog::backdrop{background:rgba(4,8,20,.7)}
 .fane h3{font-size:16px;margin:14px 0 4px}
 .fane p,.fane li{font-size:15px;line-height:1.55}
 .fane ul{padding-left:20px;margin:6px 0}
+a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
 .sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:right;font-weight:600;color:var(--mute);font-size:14px}
 /* Tilbakemelding og hjelpevindu: bare innholdet ruller, knappen nederst er alltid synlig */
 #hjelp[open],#tbVindu[open]{display:flex;flex-direction:column;overflow:hidden}
@@ -232,7 +233,7 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.6";
+const VERSJON="1.7";
 let hentet=null; // når værvarselet sist ble hentet
 const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
 const STANDARDSTED="Oslo";
@@ -568,9 +569,13 @@ const HJELP=[
   <h3>Hvis du gir tommel opp</h3>
   <p>Da får vi vite at programmet har fått én tommel opp til, og ingenting om hvem som ga den. Antallet lagres hos Cloudflare og kan vises på Enurs verksted. Nettleseren din husker at du har trykket. Trykk en gang til for å ta tommelen tilbake.</p>
   <h3>Slik er det i dag</h3>
-  <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>
+  <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>`],
+ ["bak", "Hvem står bak?", ()=>`
   <h3>Hvem har laget dette?</h3>
-  <p>Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.</p>`]
+  <p>Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.</p>
+  <h3>Liker du dette programmet?</h3>
+  <p>Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.</p>
+  <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>`]
 ];
 function visHjelp(fane){
   fane=fane||"start";const h=HJELP.find(x=>x[0]===fane)||HJELP[0],d=$("hjelp");

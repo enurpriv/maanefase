@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/maanefase/  
 **Delekopi:** https://maanefase.enurr.workers.dev (oppdateres automatisk)  
-**Versjon:** 1.6
+**Versjon:** 1.7
 
 ## Hva programmet gjør
 En nettside (som kan installeres som app på mobilen) som viser:
@@ -11,7 +11,7 @@ En nettside (som kan installeres som app på mobilen) som viser:
 - månekalender og de neste fullmånene
 - lufttrykk med varsel ved raske endringer (værdata fra Open-Meteo)
 - en kalenderfil med fullmåner som kan legges inn i Google Kalender
-- **Hjelp (gul «?» øverst til høyre):** faner med Kom i gang, Månen, Sol og dagslys, Vær og lufttrykk, Kalender, Steder, Tips, Personvern. Nederst står «Et Enur-program · versjon 1.6 · Vær hentet …» med tidspunktet for siste henting av værdata.
+- **Hjelp (gul «?» øverst til høyre):** faner med Kom i gang, Månen, Sol og dagslys, Vær og lufttrykk, Kalender, Steder, Tips, Personvern, Hvem står bak?. Nederst står «Et Enur-program · versjon 1.7 · Vær hentet …» med tidspunktet for siste henting av værdata.
 - **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med frivillig e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Stedet ditt følger ikke med.
 
 Standardsted er Oslo (også i delekopien). Andre steder kan velges, søkes opp, eller finnes med «Finn meg».
@@ -25,6 +25,8 @@ Standardsted er Oslo (også i delekopien). Andre steder kan velges, søkes opp, 
 | `dmserif.woff2`, `inter.woff2` | Skrifttypene DM Serif Display og Inter, se `skrifttyper-lisens.txt` |
 
 ## Status
+Versjon 1.7 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
+
 Versjon 1.6 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Personvern».
 
 Versjon 1.5 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
