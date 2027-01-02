@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/maanefase/  
 **Delekopi:** https://maanefase.enurr.workers.dev (oppdateres automatisk)  
-**Versjon:** 1.7
+**Versjon:** 1.8
 
 ## Hva programmet gjør
 En nettside (som kan installeres som app på mobilen) som viser:
@@ -25,6 +25,8 @@ Standardsted er Oslo (også i delekopien). Andre steder kan velges, søkes opp, 
 | `dmserif.woff2`, `inter.woff2` | Skrifttypene DM Serif Display og Inter, se `skrifttyper-lisens.txt` |
 
 ## Status
+Versjon 1.8 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
+
 Versjon 1.7 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
 
 Versjon 1.6 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Personvern».

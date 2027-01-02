@@ -70,11 +70,12 @@ dialog::backdrop{background:rgba(4,8,20,.7)}
 .dtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .dtop h2{margin:0}
 .lukk{width:44px;padding:0;font-size:1.3rem}
-.faner{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px 0;padding-bottom:4px}
-.faner button{flex:none;border-radius:20px;padding:7px 13px;font-weight:600;font-size:14px;min-height:38px}
+#hjelp{width:min(740px,94vw)}
+.faner{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.faner button{flex:none;border-radius:20px;padding:7px 13px;font-weight:600;font-size:14px;min-height:40px}
 .faner button.valgt{background:var(--amber);border-color:var(--amber);color:#1b1300}
 .fane h3{font-size:16px;margin:14px 0 4px}
-.fane p,.fane li{font-size:15px;line-height:1.55}
+.fane p,.fane li{font-size:15px;line-height:1.55;max-width:68ch}
 .fane ul{padding-left:20px;margin:6px 0}
 a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
 .sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:right;font-weight:600;color:var(--mute);font-size:14px}
@@ -82,6 +83,9 @@ a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-rad
 #hjelp[open],#tbVindu[open]{display:flex;flex-direction:column;overflow:hidden}
 #hjelp>*,#tbVindu>*{flex:none}
 #hjelp .fane,#tbVindu .tbinn{flex:0 1 auto;overflow-y:auto}
+@media(max-width:480px){#hjelp{padding:16px 14px}.faner{gap:5px}.faner button{padding-left:10px;padding-right:10px}}
+/* Lav skjerm, som en mobil på siden: hele vinduet ruller, så det blir plass til teksten */
+@media(max-height:500px){#hjelp[open]{overflow-y:auto}#hjelp[open]>.fane{flex:none;max-height:none}}
 #tbKnapp{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:#1f7a4a;color:#fff;font-weight:700}
 #hjelp .sig{margin-top:12px}
 #tbVindu [hidden]{display:none}
@@ -233,7 +237,7 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.7";
+const VERSJON="1.8";
 let hentet=null; // når værvarselet sist ble hentet
 const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
 const STANDARDSTED="Oslo";
@@ -588,8 +592,6 @@ function visHjelp(fane){
   $("lukkHjelp").onclick=()=>d.close();
   $("tbKnapp").onclick=()=>{d.close();aapneTilbake()};
   if(!d.open)d.showModal();
-  const rad=d.querySelector(".faner"),valgt=rad.querySelector(".valgt");   // hold den valgte fanen synlig
-  rad.scrollLeft=valgt.offsetLeft-rad.offsetLeft-(rad.clientWidth-valgt.offsetWidth)/2;
 }
 $("hjelpBtn").onclick=()=>visHjelp();
 $("hjelp").addEventListener("click",e=>{if(e.target===$("hjelp"))$("hjelp").close()});
