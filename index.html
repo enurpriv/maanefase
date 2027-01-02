@@ -61,6 +61,14 @@ a{color:var(--amber)}
 textarea{width:100%;height:120px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:12px}
 .hide{display:none}
 #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+.spr{display:flex;flex:none;background:#0a1024;border:1px solid var(--line);border-radius:12px;padding:2px}
+.spr button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px}
+.spr button[aria-pressed=true]{background:var(--moon);color:#0c1328}
+.spr svg{height:17px;width:23px;flex:none;border-radius:2px}.spr button[aria-pressed=false] svg{opacity:.75}
+@media(max-width:700px){.spr span{display:none}.spr button{padding:0 9px}}
+.hode .spr{margin-left:auto}.hode .ctrl{flex-wrap:nowrap}.hode select{flex:1 1 auto}.hode #gps{flex:none}
+@media(max-width:700px){.hode .ctrl{flex:1 1 100%}}
+@media(max-width:520px){.wx.wx{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hjelpknapp{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;background:var(--amber);color:#1b1300;font:800 1.3rem/1 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .hjelpknapp:hover{background:#ffcb5c}
 .hode{position:relative;padding-right:calc(max(5vw,16px) + 56px)}
@@ -153,6 +161,7 @@ a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-rad
 <div class="band top hode">
   <h1>Månefase</h1>
   <button class="hjelpknapp" id="hjelpBtn" title="Hjelp og informasjon" aria-label="Hjelp og informasjon">?</button>
+  <div class="spr" id="sprakvalg" role="group" aria-label="Språk"></div>
   <div class="ctrl">
     <select id="place" aria-label="Sted"></select>
     <button id="gps">📍 Finn meg</button>
@@ -228,6 +237,7 @@ a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-rad
   Selve månefasen er den samme over hele jorda. Stedet påvirker klokkeslettene og når månen står opp og går ned. Beregningene er gjort i appen etter kjente astronomiske formler, og fullmånetidene er nøyaktige til noen minutter.
 </section>
 
+<script src="sprak.js"></script>
 <script>
 {
 const R=Math.PI/180, DAY=864e5, SYN=29.530588861;
@@ -237,9 +247,11 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="1.8";
+const VERSJON="2.0";
+const LOK=()=>SPRAK==="sv"?"sv-SE":"nb-NO";   // datoer og klokkeslett på språket som gjelder
+const stedNavn=n=>SPRAK==="sv"&&SV[n]||n;   // bare steder som har et eget svensk navn, byttes
 let hentet=null; // når værvarselet sist ble hentet
-const hentetTekst=()=>hentet?"Vær hentet "+new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short"}).format(hentet)+" kl. "+new Intl.DateTimeFormat("nb-NO",{hour:"2-digit",minute:"2-digit"}).format(hentet):"Vær ikke hentet ennå";
+const hentetTekst=()=>hentet?t("Vær hentet {0} kl. {1}",new Intl.DateTimeFormat(LOK(),{day:"numeric",month:"short"}).format(hentet),new Intl.DateTimeFormat(LOK(),{hour:"2-digit",minute:"2-digit"}).format(hentet)):t("Vær ikke hentet ennå");
 const STANDARDSTED="Oslo";
 const std=PLACES.find(p=>p[0]===STANDARDSTED)||PLACES[0];
 let place=store.get("place",{name:std[0],lat:std[1],lon:std[2],tz:std[3]});
@@ -253,7 +265,7 @@ function offMin(d,tz){const p=parts(d,tz);return (Date.UTC(p.year,p.month-1,p.da
 function midnight(y,m,d,tz){const g=Date.UTC(y,m-1,d);return new Date(g-offMin(new Date(g),tz)*6e4)}
 const key=(y,m,d)=>y+"-"+m+"-"+d;
 function keyOf(date,tz){const p=parts(date,tz);return key(p.year,p.month,p.day)}
-const fmt=(d,o)=>new Intl.DateTimeFormat("nb-NO",Object.assign({timeZone:place.tz},o)).format(d);
+const fmt=(d,o)=>new Intl.DateTimeFormat(LOK(),Object.assign({timeZone:place.tz},o)).format(d);
 const fTime=d=>fmt(d,{hour:"2-digit",minute:"2-digit"});
 const fDate=d=>fmt(d,{weekday:"long",day:"numeric",month:"long"});
 const dayNo=(y,m,d)=>Date.UTC(y,m-1,d)/DAY;
@@ -328,7 +340,7 @@ function sunTimes(date){
   const set=transit(J0+(Math.acos(x)+lw)/(2*Math.PI)+n),rise=noon-(set-noon),toD=j=>new Date((j-2440587.5)*DAY);
   return{rise:toD(rise),set:toD(set),len:(set-rise)*1440};
 }
-const hm=m=>Math.floor(m/60)+" t "+Math.round(m%60)+" min";
+const hm=m=>Math.floor(m/60)+" "+t("t")+" "+Math.round(m%60)+" min";
 function phaseName(p){
   if(p<0.03||p>0.97)return"Nymåne";if(p<0.22)return"Voksende månesigd";if(p<0.28)return"Halvmåne, første kvarter";
   if(p<0.47)return"Voksende, nesten full";if(p<0.53)return"Fullmåne";if(p<0.72)return"Avtagende etter fullmåne";
@@ -353,34 +365,34 @@ function bigMoon(ill){
 function smallMoon(ill){return`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#2a3456"/><path d="${moonPath(20,20,17,ill.phase,ill.frac)}" fill="#f4f1e6"/></svg>`}
 
 /* ---------- Hovedvisning ---------- */
-function plural(n){return n===1?"1 dag":n+" dager"}
 function render(){
   const now=new Date(), date=selDate||now, tp=parts(date,place.tz);
   const noon=selDate?new Date(+midnight(tp.year,tp.month,tp.day,place.tz)+12*36e5):now;
   const ill=illum(noon);bigMoon(ill);
-  $("dateLine").textContent=(selDate?"Valgt dag: ":"I dag, ")+fDate(noon)+" · "+place.name;
-  $("phaseName").textContent=phaseName(ill.phase);
-  $("illum").textContent=Math.round(ill.frac*100)+" % av månen er opplyst";
+  $("moonSvg").setAttribute("aria-label",t("Månen i dag"));
+  $("dateLine").textContent=t(selDate?"Valgt dag: {0}":"I dag, {0}",fDate(noon))+" · "+stedNavn(place.name);
+  $("phaseName").textContent=t(phaseName(ill.phase));
+  $("illum").textContent=t("{0} % av månen er opplyst",Math.round(ill.frac*100));
   const f=fullsAround(noon), today=dayNo(tp.year,tp.month,tp.day);
   const pn=parts(f.next,place.tz),pp=parts(f.prev,place.tz);
   const dTo=dayNo(pn.year,pn.month,pn.day)-today, dSince=today-dayNo(pp.year,pp.month,pp.day);
-  $("toN").innerHTML=dTo===0?"I dag":dTo+"<small>"+(dTo===1?"dag":"dager")+"</small>";
-  $("toT").textContent=fDate(f.next)+" kl. "+fTime(f.next);
-  $("sinceN").innerHTML=dSince===0?"I dag":dSince+"<small>"+(dSince===1?"dag":"dager")+"</small>";
-  $("sinceT").textContent=fDate(f.prev)+" kl. "+fTime(f.prev);
+  $("toN").innerHTML=dTo===0?t("I dag"):dTo+"<small>"+t(dTo===1?"dag":"dager")+"</small>";
+  $("toT").textContent=t("{0} kl. {1}",fDate(f.next),fTime(f.next));
+  $("sinceN").innerHTML=dSince===0?t("I dag"):dSince+"<small>"+t(dSince===1?"dag":"dager")+"</small>";
+  $("sinceT").textContent=t("{0} kl. {1}",fDate(f.prev),fTime(f.prev));
   const near=Math.min(dTo,dSince), on=near<=win;
   $("toBox").classList.toggle("hot",dTo<=win);$("sinceBox").classList.toggle("hot",dSince<=win);
   const st=$("status");st.classList.toggle("on",on);
-  st.textContent=near===0?"🌕 Fullmåne i dag":on?"Fullmåneperiode nå":"Utenfor fullmåneperioden";
+  st.textContent=t(near===0?"🌕 Fullmåne i dag":on?"Fullmåneperiode nå":"Utenfor fullmåneperioden");
   const mt=moonTimes(tp.year,tp.month,tp.day);
-  $("rise").textContent=mt.rise?fTime(mt.rise):mt.up?"oppe hele døgnet":"–";
-  $("set").textContent=mt.set?fTime(mt.set):mt.down?"under horisonten hele døgnet":"–";
+  $("rise").textContent=mt.rise?fTime(mt.rise):mt.up?t("oppe hele døgnet"):"–";
+  $("set").textContent=mt.set?fTime(mt.set):mt.down?t("under horisonten hele døgnet"):"–";
   const sn=sunTimes(noon),sy=sunTimes(new Date(+noon-DAY));
-  $("srise").textContent=sn.rise?fTime(sn.rise):sn.night?"mørketid":"midnattssol";
+  $("srise").textContent=sn.rise?fTime(sn.rise):t(sn.night?"mørketid":"midnattssol");
   $("sset").textContent=sn.set?fTime(sn.set):"–";
-  $("dlen").textContent=sn.len?hm(sn.len):sn.night?"0 t":"24 t";
+  $("dlen").textContent=sn.len?hm(sn.len):(sn.night?"0 ":"24 ")+t("t");
   const df=sn.len&&sy.len?sn.len-sy.len:null,abs=Math.abs(df),sg=df>0?"+":"−";
-  $("ddiff").textContent=df===null?"":abs<1?"("+sg+Math.round(abs*60)+" sek fra i går)":"("+sg+Math.round(abs)+" min fra i går)";
+  $("ddiff").textContent=df===null?"":abs<1?t("({0} sek fra i går)",sg+Math.round(abs*60)):t("({0} min fra i går)",sg+Math.round(abs));
   $("pick").value=`${tp.year}-${String(tp.month).padStart(2,"0")}-${String(tp.day).padStart(2,"0")}`;
   if(calY===undefined){calY=tp.year;calM=tp.month}
   renderCal(today);renderFulls();
@@ -398,13 +410,13 @@ function periodSet(y,m){
 function renderCal(selNo){
   const first=new Date(Date.UTC(calY,calM-1,1)),lead=(first.getUTCDay()+6)%7,S=periodSet(calY,calM);
   const np=parts(new Date(),place.tz),todayK=key(np.year,np.month,np.day);
-  $("calTitle").textContent=new Intl.DateTimeFormat("nb-NO",{month:"long",year:"numeric",timeZone:"UTC"}).format(first).replace(/^./,c=>c.toUpperCase());
-  let h=["man","tir","ons","tor","fre","lør","søn"].map(d=>`<div class="h">${d}</div>`).join("");
+  $("calTitle").textContent=new Intl.DateTimeFormat(LOK(),{month:"long",year:"numeric",timeZone:"UTC"}).format(first).replace(/^./,c=>c.toUpperCase());
+  let h=["man","tir","ons","tor","fre","lør","søn"].map(d=>`<div class="h">${t(d)}</div>`).join("");
   for(let i=0;i<42;i++){
     const d=new Date(Date.UTC(calY,calM-1,1-lead+i)),y=d.getUTCFullYear(),m=d.getUTCMonth()+1,dd=d.getUTCDate(),k=key(y,m,dd);
     const ill=illum(new Date(+midnight(y,m,dd,place.tz)+12*36e5));
     const cls=["day",m!==calM?"out":"",S.full.has(k)?"full":S.per.has(k)?"per":"",k===todayK?"today":"",dayNo(y,m,dd)===selNo&&selDate?"sel":""].join(" ");
-    const lab=S.full.has(k)?"fullmåne":S.nw.has(k)?"nymåne":"";
+    const lab=S.full.has(k)?t("fullmåne"):S.nw.has(k)?t("nymåne"):"";
     h+=`<button class="${cls}" data-d="${y}-${m}-${dd}" aria-label="${dd}. ${lab}">${smallMoon(ill)}<span>${dd}</span></button>`;
   }
   $("cal").innerHTML=h;
@@ -418,56 +430,66 @@ $("nextM").onclick=()=>{calM++;if(calM>12){calM=1;calY++}render()};
 const gStamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
 function renderFulls(){
   const now=new Date(),list=eventsBetween(now,+now+370*DAY,1);
-  $("fulls").innerHTML=list.map(t=>{
-    const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🌕 Fullmåne")}&dates=${gStamp(t)}/${gStamp(new Date(+t+36e5))}&details=${encodeURIComponent("Fullmåne kl. "+fTime(t))}`;
-    return`<li><span><b>${fDate(t)}</b> <span class="mute">kl. ${fTime(t)}</span></span><a href="${g}" target="_blank" rel="noopener" style="white-space:nowrap">+ Google</a></li>`}).join("");
+  $("fulls").innerHTML=list.map(f=>{
+    const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🌕 "+t("Fullmåne"))}&dates=${gStamp(f)}/${gStamp(new Date(+f+36e5))}&details=${encodeURIComponent(t("Fullmåne kl. {0}",fTime(f)))}`;
+    return`<li><span><b>${fDate(f)}</b> <span class="mute">${t("kl. {0}",fTime(f))}</span></span><a href="${g}" target="_blank" rel="noopener" style="white-space:nowrap">+ Google</a></li>`}).join("");
 }
 function ics(){
-  const now=new Date(),list=eventsBetween(now,+now+730*DAY,1),inc=$("incPer").checked,L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Maanefase//NO","CALSCALE:GREGORIAN","X-WR-CALNAME:Fullmåne"];
+  const now=new Date(),list=eventsBetween(now,+now+730*DAY,1),inc=$("incPer").checked,L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Maanefase//NO","CALSCALE:GREGORIAN","X-WR-CALNAME:"+t("Fullmåne")];
   const dstr=(p,o)=>{const q=new Date(Date.UTC(p.year,p.month-1,p.day+o));return q.getUTCFullYear()+String(q.getUTCMonth()+1).padStart(2,"0")+String(q.getUTCDate()).padStart(2,"0")};
-  for(const t of list){const s=gStamp(t),p=parts(t,place.tz);
-    L.push("BEGIN:VEVENT","UID:full-"+s+"@maanefase","DTSTAMP:"+gStamp(now),"DTSTART:"+s,"DTEND:"+gStamp(new Date(+t+36e5)),"SUMMARY:🌕 Fullmåne","TRANSP:TRANSPARENT","END:VEVENT");
-    if(inc)L.push("BEGIN:VEVENT","UID:per-"+s+"@maanefase","DTSTAMP:"+gStamp(now),"DTSTART;VALUE=DATE:"+dstr(p,-win),"DTEND;VALUE=DATE:"+dstr(p,win+1),"SUMMARY:Fullmåneperiode","TRANSP:TRANSPARENT","END:VEVENT");}
+  for(const f of list){const s=gStamp(f),p=parts(f,place.tz);
+    L.push("BEGIN:VEVENT","UID:full-"+s+"@maanefase","DTSTAMP:"+gStamp(now),"DTSTART:"+s,"DTEND:"+gStamp(new Date(+f+36e5)),"SUMMARY:🌕 "+t("Fullmåne"),"TRANSP:TRANSPARENT","END:VEVENT");
+    if(inc)L.push("BEGIN:VEVENT","UID:per-"+s+"@maanefase","DTSTAMP:"+gStamp(now),"DTSTART;VALUE=DATE:"+dstr(p,-win),"DTEND;VALUE=DATE:"+dstr(p,win+1),"SUMMARY:"+t("Fullmåneperiode"),"TRANSP:TRANSPARENT","END:VEVENT");}
   L.push("END:VCALENDAR");return L.join("\r\n");
 }
+// Tekst som kommer underveis, skrives med en funksjon, så den kan skrives om igjen når språket byttes
+const skrevet={};
+const skriv=(id,f)=>{skrevet[id]=f;$(id).textContent=f()};
 let dl=null;
 $("icsBtn").onclick=async()=>{
-  const txt=ics(),m=$("icsMsg");
-  if(dl){try{await dl.save({filename:"fullmaane.ics",data:txt});m.textContent="Filen er lagret. Se forklaringen under for å legge den inn.";return}
-    catch(e){if(e&&e.code==="declined"){m.textContent="Nedlastingen ble avbrutt.";return}}}
-  if(!window.claude){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="fullmaane.ics";document.body.appendChild(a);a.click();a.remove();
-    m.textContent="Filen er lastet ned. Se forklaringen under for å legge den inn.";return}
+  const txt=ics();
+  if(dl){try{await dl.save({filename:t("fullmaane.ics"),data:txt});skriv("icsMsg",()=>t("Filen er lagret. Se forklaringen under for å legge den inn."));return}
+    catch(e){if(e&&e.code==="declined"){skriv("icsMsg",()=>t("Nedlastingen ble avbrutt."));return}}}
+  if(!window.claude){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download=t("fullmaane.ics");document.body.appendChild(a);a.click();a.remove();
+    skriv("icsMsg",()=>t("Filen er lastet ned. Se forklaringen under for å legge den inn."));return}
   const ta=$("icsTxt");ta.value=txt;ta.classList.remove("hide");
-  m.textContent="Nedlasting går ikke her. Kopier teksten under, lagre den som fullmaane.ics, eller bruk «+ Google» i listen.";
+  skriv("icsMsg",()=>t("Nedlasting går ikke her. Kopier teksten under, lagre den som fullmaane.ics, eller bruk «+ Google» i listen."));
 };
 if(window.claude&&window.claude.use)window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{});
 
 /* ---------- Lufttrykk og vær (Open-Meteo) ---------- */
 const WMO={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌧️",61:"🌧️",63:"🌧️",65:"🌧️",66:"🌧️",67:"🌧️",71:"🌨️",73:"🌨️",75:"❄️",77:"🌨️",80:"🌦️",81:"🌧️",82:"🌧️",85:"🌨️",86:"❄️",95:"⛈️",96:"⛈️",99:"⛈️"};
+let vaer=null;   // siste svar fra værtjenesten, "henter" eller "feil"
 async function weather(){
-  const box=$("wxBox");box.innerHTML='<span class="mute">Henter værvarsel …</span>';
+  const for_=place;vaer="henter";visVaer();
   try{
     const u=`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&hourly=pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(place.tz)}&past_days=1&forecast_days=7`;
-    const r=await fetch(u);if(!r.ok)throw 0;const w=await r.json(),P=w.hourly.pressure_msl;
-    let cells="";
-    for(let i=1;i<w.daily.time.length;i++){
-      const day=P.slice(i*24,i*24+24),mean=day.reduce((a,b)=>a+b,0)/day.length;
-      let mx=0;for(let h=i*24;h<i*24+24;h++){if(h-24>=0&&P[h]!=null&&P[h-24]!=null)mx=Math.max(mx,Math.abs(P[h]-P[h-24]))}
-      const [y,m,d]=w.daily.time[i].split("-").map(Number),dn=new Intl.DateTimeFormat("nb-NO",{weekday:"short",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,d)));
-      const cls=mx>=8?"alert":mx>=5?"warn":"",tag=mx>=8?"Rask endring":mx>=5?"Endring":"Stabilt";
-      cells+=`<div class="wd ${cls}"><div class="t">${dn}</div><div>${WMO[w.daily.weather_code[i]]||"•"}</div><div>${Math.round(w.daily.temperature_2m_max[i])}°/${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="p">${Math.round(mean)} hPa</div><div class="p">${tag}</div></div>`;
-    }
-    hentet=new Date();
-    box.innerHTML=`<div class="wx">${cells}</div><p class="small mute" style="margin-bottom:0">Gul = lufttrykket endrer seg 5 hPa eller mer på et døgn. Rød = 8 hPa eller mer. Data fra Open-Meteo. ${hentetTekst()}.</p>`;
-  }catch(e){
-    box.innerHTML='<p style="margin:0">Værvarselet kan ikke hentes inne i denne visningen. Det virker når appen åpnes som egen nettside. Inntil videre kan du se lufttrykket på <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a>.</p>';
+    const r=await fetch(u);if(!r.ok)throw 0;const w=await r.json();
+    if(for_!==place)return;   // stedet er byttet mens vi ventet
+    w.daily.time.length&&w.hourly.pressure_msl.length;hentet=new Date();vaer=w;
+  }catch(e){if(for_!==place)return;vaer="feil"}
+  visVaer();
+}
+function visVaer(){
+  const box=$("wxBox");
+  if(vaer==="henter"){box.innerHTML=`<span class="mute">${t("Henter værvarsel …")}</span>`;return}
+  if(vaer==="feil"){box.innerHTML=`<p style="margin:0">${t('Værvarselet kan ikke hentes inne i denne visningen. Det virker når appen åpnes som egen nettside. Inntil videre kan du se lufttrykket på <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a>.')}</p>`;return}
+  const w=vaer,P=w.hourly.pressure_msl;
+  let cells="";
+  for(let i=1;i<w.daily.time.length;i++){
+    const day=P.slice(i*24,i*24+24),mean=day.reduce((a,b)=>a+b,0)/day.length;
+    let mx=0;for(let h=i*24;h<i*24+24;h++){if(h-24>=0&&P[h]!=null&&P[h-24]!=null)mx=Math.max(mx,Math.abs(P[h]-P[h-24]))}
+    const [y,m,d]=w.daily.time[i].split("-").map(Number),dn=new Intl.DateTimeFormat(LOK(),{weekday:"short",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,d)));
+    const cls=mx>=8?"alert":mx>=5?"warn":"",tag=t(mx>=8?"Rask endring":mx>=5?"Endring":"Stabilt");
+    cells+=`<div class="wd ${cls}"><div class="t">${dn}</div><div>${WMO[w.daily.weather_code[i]]||"•"}</div><div>${Math.round(w.daily.temperature_2m_max[i])}°/${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="p">${Math.round(mean)} hPa</div><div class="p">${tag}</div></div>`;
   }
+  box.innerHTML=`<div class="wx">${cells}</div><p class="small mute" style="margin-bottom:0">${t("Gul = lufttrykket endrer seg 5 hPa eller mer på et døgn. Rød = 8 hPa eller mer. Data fra Open-Meteo.")} ${hentetTekst()}.</p>`;
 }
 
 /* ---------- Steder ---------- */
 function fillPlaces(){
   const all=[...extra.map(e=>[e.name,e.lat,e.lon,e.tz]),...PLACES];
-  $("place").innerHTML=all.map((p,i)=>`<option value="${i}"${p[0]===place.name?" selected":""}>${p[0].replace(/[<>&"]/g,"")}</option>`).join("");
+  $("place").innerHTML=all.map((p,i)=>`<option value="${i}"${p[0]===place.name?" selected":""}>${stedNavn(p[0]).replace(/[<>&"]/g,"")}</option>`).join("");
   $("place").onchange=()=>{const p=all[+$("place").value];setPlace({name:p[0],lat:p[1],lon:p[2],tz:p[3]})};
   if(!all.some(p=>p[0]===place.name)){extra.unshift([place.name,place.lat,place.lon,place.tz].reduce((o,v,i)=>(o[["name","lat","lon","tz"][i]]=v,o),{}));fillPlaces()}
 }
@@ -477,22 +499,22 @@ function setPlace(p,remember){
   fillPlaces();calY=undefined;render();weather();
 }
 $("gps").onclick=()=>{
-  const m=$("msg");m.textContent="Finner posisjon …";
-  if(!navigator.geolocation){m.textContent="Posisjon er ikke tilgjengelig her. Velg fra listen eller søk.";return}
-  navigator.geolocation.getCurrentPosition(pos=>{m.textContent="";setPlace({name:"Min posisjon",lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3),tz:devTZ},true)},
-    ()=>{m.textContent="Posisjon er blokkert i denne visningen. Velg fra listen eller søk."},{timeout:10000});
+  skriv("msg",()=>t("Finner posisjon …"));
+  if(!navigator.geolocation){skriv("msg",()=>t("Posisjon er ikke tilgjengelig her. Velg fra listen eller søk."));return}
+  navigator.geolocation.getCurrentPosition(pos=>{skriv("msg",()=>"");setPlace({name:"Min posisjon",lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3),tz:devTZ},true)},
+    ()=>{skriv("msg",()=>t("Posisjon er blokkert i denne visningen. Velg fra listen eller søk."))},{timeout:10000});
 };
 $("searchF").onsubmit=async e=>{
-  e.preventDefault();const q=$("q").value.trim(),m=$("msg");if(!q)return;
-  const hit=PLACES.find(p=>p[0].toLowerCase().startsWith(q.toLowerCase()));
-  if(hit){m.textContent="";setPlace({name:hit[0],lat:hit[1],lon:hit[2],tz:hit[3]});return}
+  e.preventDefault();const q=$("q").value.trim();if(!q)return;
+  const hit=PLACES.find(p=>[p[0],stedNavn(p[0])].some(n=>n.toLowerCase().startsWith(q.toLowerCase())));
+  if(hit){skriv("msg",()=>"");setPlace({name:hit[0],lat:hit[1],lon:hit[2],tz:hit[3]});return}
   const ll=q.match(/^(-?\d+(?:[.,]\d+)?)[\s,;]+(-?\d+(?:[.,]\d+)?)$/);
-  if(ll){setPlace({name:q,lat:+ll[1].replace(",","."),lon:+ll[2].replace(",","."),tz:devTZ},true);m.textContent="";return}
-  m.textContent="Søker …";
-  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=no`);const j=await r.json();const g=j.results&&j.results[0];
-    if(!g){m.textContent="Fant ikke stedet.";return}
-    m.textContent="";setPlace({name:g.name+(g.country?", "+g.country:""),lat:+g.latitude.toFixed(3),lon:+g.longitude.toFixed(3),tz:g.timezone||devTZ},true);
-  }catch(err){m.textContent="Fritt søk virker ikke i denne visningen. Skriv koordinater, f.eks. 59.43, 10.66."}
+  if(ll){setPlace({name:q,lat:+ll[1].replace(",","."),lon:+ll[2].replace(",","."),tz:devTZ},true);skriv("msg",()=>"");return}
+  skriv("msg",()=>t("Søker …"));
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=${SPRAK}`);const j=await r.json();const g=j.results&&j.results[0];
+    if(!g){skriv("msg",()=>t("Fant ikke stedet."));return}
+    skriv("msg",()=>"");setPlace({name:g.name+(g.country?", "+g.country:""),lat:+g.latitude.toFixed(3),lon:+g.longitude.toFixed(3),tz:g.timezone||devTZ},true);
+  }catch(err){skriv("msg",()=>t("Fritt søk virker ikke i denne visningen. Skriv koordinater, f.eks. 59.43, 10.66."))}
 };
 $("pick").onchange=()=>{const v=$("pick").value;if(!v)return;const[y,m,d]=v.split("-").map(Number);selDate=new Date(+midnight(y,m,d,place.tz)+12*36e5);calY=y;calM=m;render()};
 $("todayBtn").onclick=()=>{selDate=null;calY=undefined;render()};
@@ -558,11 +580,12 @@ const HJELP=[
   <ul><li>Siden oppdaterer seg selv hvert tiende minutt mens den er åpen.</li>
   <li>Bruk kalenderen til å se om en reise eller avtale havner i en fullmåneperiode.</li>
   <li>Alt du velger, lagres bare i din egen nettleser. Hva som sendes når været hentes, står under «Personvern».</li>
+  <li>Bytt mellom norsk og svensk med flaggene øverst. Valget huskes til neste gang.</li>
   <li>Tømmer du nettleserdata, går stedet og innstillingene tilbake til standard.</li></ul>`],
  ["personvern","Personvern",()=>`
   <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding.</p>
   <h3>Det som blir på din enhet</h3>
-  <p>Stedet, stedene du har søkt opp og innstillingene lagres bare i nettleseren din.</p>
+  <p>Stedet, stedene du har søkt opp og innstillingene, også språket, lagres bare i nettleseren din.</p>
   <h3>Sted og vær</h3>
   <p>Værvarselet hentes fra værtjenesten Open-Meteo. Da får de koordinatene til stedet du har valgt, og IP-adressen din. Søker du etter et sted som ikke er i lista, sendes søkeordet også dit.</p>
   <p>Trykker du «Finn meg», spør nettleseren om lov først. Posisjonen rundes av til rundt 100 meter og sendes til Open-Meteo for å hente været. Vi får den ikke.</p>
@@ -581,13 +604,16 @@ const HJELP=[
   <p>Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.</p>
   <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>`]
 ];
+let faneNaa="start";
 function visHjelp(fane){
-  fane=fane||"start";const h=HJELP.find(x=>x[0]===fane)||HJELP[0],d=$("hjelp");
+  faneNaa=fane=fane||"start";const h=HJELP.find(x=>x[0]===fane)||HJELP[0],d=$("hjelp");
   d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
    <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
    <div class="fane">${h[2]()}</div>
    <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="${tommelGitt}" aria-label="Tommel opp for Månefase" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-   <p class="sig" id="sig">Et Enur-program · versjon ${VERSJON} · ${hentetTekst()}</p>`;
+   <p class="sig" id="sig"></p>`;
+  oversettDel(d);$("sig").textContent=t("Et Enur-program · versjon {0}",VERSJON)+" · "+hentetTekst();
+  const flere=d.querySelector(".flere");if(flere&&SPRAK==="sv")flere.href+="#sv";
   d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
   $("lukkHjelp").onclick=()=>d.close();
   $("tbKnapp").onclick=()=>{d.close();aapneTilbake()};
@@ -614,12 +640,12 @@ async function giTommel() {
     const svar = await fetch(TOMMEL_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ program: "maanefase", angre: tommelGitt }) });
     const d = await svar.json().catch(() => ({}));
-    if (!svar.ok || !d.ok) throw new Error(d.feil || "Tommelen kom ikke fram.");
+    if (!svar.ok || !d.ok) throw new Error(SPRAK === "no" && d.feil || t("Tommelen kom ikke fram."));
     tommelGitt = !tommelGitt;
     try { if (tommelGitt) localStorage.setItem(TOMMEL_NOKKEL, "1"); else localStorage.removeItem(TOMMEL_NOKKEL); } catch (e) {}
-    visTommel(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake.");
+    visTommel(t(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake."));
   } catch (e) {
-    visTommel(e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message);
+    visTommel(e instanceof TypeError ? t("Fikk ikke kontakt. Sjekk nettet og prøv igjen.") : e.message);
   } finally { tommelSender = false; }
 }
 document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTommel(); });
@@ -627,34 +653,45 @@ document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTom
 const TB_ADRESSE = "https://tilbakemelding.enurr.workers.dev/send";
 function aapneTilbake() {
   $("tbSkjema").hidden = false; $("tbTakk").hidden = true; $("tbSend").hidden = false;
-  $("tbAvbryt").textContent = "Avbryt"; $("tbStatus").textContent = ""; $("tbStatus").className = "";
+  $("tbAvbryt").textContent = t("Avbryt"); $("tbStatus").textContent = ""; $("tbStatus").className = "";
   $("tbSend").disabled = false; $("tbVindu").showModal(); $("tbTekst").focus();
 }
 $("tbLukk").onclick = $("tbAvbryt").onclick = () => $("tbVindu").close();
-$("tbTekst").oninput = () => { $("tbTeller").textContent = $("tbTekst").value.length + " av 4000 tegn"; };
+$("tbTekst").oninput = () => { $("tbTeller").textContent = t("{0} av 4000 tegn", $("tbTekst").value.length); };
 $("tbSend").onclick = async () => {
   const st = $("tbStatus"), tekst = $("tbTekst").value.trim(), epost = $("tbEpost").value.trim();
   st.className = "feil";
-  if (tekst.length < 5) { st.textContent = "Skriv litt mer før du sender."; $("tbTekst").focus(); return; }
-  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = "E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt."; return; }
-  st.className = ""; st.textContent = "Sender …"; $("tbSend").disabled = true;
+  if (tekst.length < 5) { st.textContent = t("Skriv litt mer før du sender."); $("tbTekst").focus(); return; }
+  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = t("E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt."); return; }
+  st.className = ""; st.textContent = t("Sender …"); $("tbSend").disabled = true;
   const type = (document.querySelector('input[name="tbType"]:checked') || {}).value || "annet";
   try {
     const svar = await fetch(TB_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ program: "Månefase", versjon: VERSJON, type, tekst, epost,
+      body: JSON.stringify({ program: "Månefase", versjon: VERSJON, type, tekst: tekst + (SPRAK === "sv" ? "\n\n(Skrevet i den svenske utgaven)" : ""), epost,
                              nettleser: navigator.userAgent.slice(0, 200), nettside: $("tbFelle").value }) });
     const d = await svar.json().catch(() => ({}));
-    if (!svar.ok || !d.ok) throw new Error(d.feil || "Meldingen kom ikke fram.");
-    $("tbTekst").value = ""; $("tbEpost").value = ""; $("tbTeller").textContent = "0 av 4000 tegn";
-    $("tbSkjema").hidden = true; $("tbTakk").hidden = false; $("tbSend").hidden = true; $("tbAvbryt").textContent = "Lukk";
+    if (!svar.ok || !d.ok) throw new Error(SPRAK === "no" && d.feil || t("Meldingen kom ikke fram."));
+    $("tbTekst").value = ""; $("tbEpost").value = ""; $("tbTekst").oninput();
+    $("tbSkjema").hidden = true; $("tbTakk").hidden = false; $("tbSend").hidden = true; $("tbAvbryt").textContent = t("Lukk");
   } catch (e) {
     st.className = "feil";
-    st.textContent = (e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message) + " Teksten din er tatt vare på.";
+    st.textContent = (e instanceof TypeError ? t("Fikk ikke kontakt. Sjekk nettet og prøv igjen.") : e.message) + t(" Teksten din er tatt vare på.");
   } finally { $("tbSend").disabled = false; }
 };
 $("tbVindu").addEventListener("click", e => { if (e.target === $("tbVindu")) $("tbVindu").close(); });
 
-fillPlaces();render();weather();
+/* ---------- Språk: flaggene øverst ---------- */
+function visAlt(){
+  fastTekst();
+  $("sprakvalg").innerHTML=[["no","Norsk"],["sv","Svenska"]].map(([l,ord])=>`<button type="button" data-sprak="${l}" lang="${l}" aria-pressed="${SPRAK===l}" aria-label="${ord}" title="${ord}"><svg viewBox="0 0 22 16" aria-hidden="true">${FLAGG[l]}</svg><span>${ord}</span></button>`).join("");
+  for(const id in skrevet)$(id).textContent=skrevet[id]();
+  $("tbTekst").oninput();fillPlaces();render();visVaer();
+  if($("hjelp").open)visHjelp(faneNaa);
+}
+$("sprakvalg").onclick=e=>{const k=e.target.closest("button");if(!k)return;settSprak(k.dataset.sprak);visAlt();document.querySelector(`[data-sprak="${SPRAK}"]`).focus()};
+addEventListener("hashchange",()=>{if(sprakFraAdressen())visAlt()});
+
+vaer="henter";visAlt();weather();
 setInterval(()=>{if(!selDate)render()},10*6e4);
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

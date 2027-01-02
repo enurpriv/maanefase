@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/maanefase/  
 **Delekopi:** https://maanefase.enurr.workers.dev (oppdateres automatisk)  
-**Versjon:** 1.8
+**Versjon:** 2.0
 
 ## Hva programmet gjør
 En nettside (som kan installeres som app på mobilen) som viser:
@@ -11,6 +11,7 @@ En nettside (som kan installeres som app på mobilen) som viser:
 - månekalender og de neste fullmånene
 - lufttrykk med varsel ved raske endringer (værdata fra Open-Meteo)
 - en kalenderfil med fullmåner som kan legges inn i Google Kalender
+- **Norsk og svensk:** flaggene øverst bytter språk, også datoer og kalenderfilen, og valget huskes. Adressen med `#sv` eller `#no` bakerst åpner rett på språket.
 - **Hjelp (gul «?» øverst til høyre):** faner med Kom i gang, Månen, Sol og dagslys, Vær og lufttrykk, Kalender, Steder, Tips, Personvern, Hvem står bak?. Nederst står «Et Enur-program · versjon 1.7 · Vær hentet …» med tidspunktet for siste henting av værdata.
 - **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med frivillig e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Stedet ditt følger ikke med.
 
@@ -20,11 +21,16 @@ Standardsted er Oslo (også i delekopien). Andre steder kan velges, søkes opp, 
 | Fil | Hva den er |
 | --- | --- |
 | `index.html` | Selve programmet. Versjonen står i konstanten `VERSJON`, standardstedet i `STANDARDSTED`. |
+| `sprak.js` | Den svenske teksten og språkvalget. Ny norsk tekst må også inn her |
+| `verktoy/sprak-test.js` | Prøver begge språk i en nettleser |
+| `verktoy/enfil.py` | Samler programmet i én fil til den private prøvesiden |
 | `manifest.json`, `icon-192.png`, `icon-512.png`, `sw.js` | Gjør at siden kan installeres som app med måneikon |
 | `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 | `dmserif.woff2`, `inter.woff2` | Skrifttypene DM Serif Display og Inter, se `skrifttyper-lisens.txt` |
 
 ## Status
+Versjon 2.0 (2.1.2027): hele programmet på norsk og svensk. Værruten går over to linjer på mobil, så teksten får plass.
+
 Versjon 1.8 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
 
 Versjon 1.7 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
