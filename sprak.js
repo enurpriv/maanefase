@@ -242,6 +242,7 @@ const SV = {
   "Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.": "Det här är ett hobbyprojekt. Idéerna är mina, och jag bestämmer hur allt ska fungera. Claude, en AI-assistent, ritar och skriver koden efter mina beskrivningar. Inga program räknas som färdiga förrän jag har provat dem och godkänt att de har blivit som jag vill ha dem.",
   "Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.": "Då hittar du kanske fler som du gillar i Enurs verkstad. Allt är gratis, och inget behöver installeras.",
   "Se flere programmer": "Se fler program",
+  "🧰 Flere programmer i Enurs verksted": "🧰 Fler program i Enurs verkstad",
   "Tommelen kom ikke fram.": "Tummen kom inte fram.",
   "Fikk ikke kontakt. Sjekk nettet og prøv igjen.": "Det gick inte att ansluta. Kontrollera nätet och försök igen.",
   "Skriv litt mer før du sender.": "Skriv lite mer innan du skickar.",
