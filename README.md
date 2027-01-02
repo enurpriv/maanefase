@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/maanefase/  
 **Delekopi:** https://maanefase.enurr.workers.dev (oppdateres automatisk)  
-**Versjon:** 2.0
+**Versjon:** 2.1
 
 ## Hva programmet gjør
 En nettside (som kan installeres som app på mobilen) som viser:
@@ -29,6 +29,8 @@ Standardsted er Oslo (også i delekopien). Andre steder kan velges, søkes opp, 
 | `dmserif.woff2`, `inter.woff2` | Skrifttypene DM Serif Display og Inter, se `skrifttyper-lisens.txt` |
 
 ## Status
+Versjon 2.1 (2.1.2027): lysegrønn knapp «Flere programmer i Enurs verksted» nederst under «?», synlig på alle faner.
+
 Versjon 2.0 (2.1.2027): hele programmet på norsk og svensk. Værruten går over to linjer på mobil, så teksten får plass.
 
 Versjon 1.8 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.

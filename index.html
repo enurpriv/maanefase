@@ -93,7 +93,7 @@ a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-rad
 #hjelp .fane,#tbVindu .tbinn{flex:0 1 auto;overflow-y:auto}
 @media(max-width:480px){#hjelp{padding:16px 14px}.faner{gap:5px}.faner button{padding-left:10px;padding-right:10px}}
 /* Lav skjerm, som en mobil på siden: hele vinduet ruller, så det blir plass til teksten */
-@media(max-height:500px){#hjelp[open]{overflow-y:auto}#hjelp[open]>.fane{flex:none;max-height:none}}
+@media(max-height:500px),(orientation:portrait) and (max-height:640px){#hjelp[open]{overflow-y:auto}#hjelp[open]>.fane{flex:none;max-height:none}}
 #tbKnapp{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:#1f7a4a;color:#fff;font-weight:700}
 #hjelp .sig{margin-top:12px}
 #tbVindu [hidden]{display:none}
@@ -123,6 +123,8 @@ a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-rad
 .tomrad #tommel[aria-pressed=true]{background:#bfe8cd;box-shadow:inset 0 0 0 3px #1f7a4c}
 .tomrad #tommelSvar{flex-basis:100%;margin:6px 0 0;font-size:15px;font-weight:600;text-align:center}
 .tomrad #tommelSvar:empty{display:none}
+.tomrad a.tilverksted{flex:1 0 100%;display:flex;align-items:center;justify-content:center;min-height:48px;margin:8px 0 0;padding:6px 8px;border-radius:14px;background:#d5ecdc;color:#17603b;font-size:16px;font-weight:800;line-height:1.25;text-align:center;text-decoration:none}
+@media(orientation:landscape) and (max-height:560px){.tomrad a.tilverksted{flex:1 1 auto;margin:0}#tommelSvar{order:1}.tomrad #tbKnapp{flex:1 1 auto;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -247,7 +249,7 @@ const PLACES=[
  ["Göteborg",57.709,11.975,"Europe/Stockholm"],["Stockholm",59.329,18.069,"Europe/Stockholm"],["København",55.676,12.568,"Europe/Copenhagen"],["London",51.507,-0.128,"Europe/London"],["Berlin",52.52,13.405,"Europe/Berlin"],["Alicante",38.345,-0.481,"Europe/Madrid"],["Málaga",36.721,-4.421,"Europe/Madrid"],["Palma (Mallorca)",39.57,2.65,"Europe/Madrid"],["Las Palmas (Gran Canaria)",28.124,-15.436,"Atlantic/Canary"],["Tenerife",28.291,-16.629,"Atlantic/Canary"],["Roma",41.903,12.496,"Europe/Rome"],["Athen",37.984,23.728,"Europe/Athens"],["Bangkok",13.756,100.502,"Asia/Bangkok"],["New York",40.713,-74.006,"America/New_York"]];
 const devTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Oslo";
 const store={get(k,d){try{const v=localStorage.getItem("mf_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mf_"+k,JSON.stringify(v))}catch(e){}}};
-const VERSJON="2.0";
+const VERSJON="2.1";
 const LOK=()=>SPRAK==="sv"?"sv-SE":"nb-NO";   // datoer og klokkeslett på språket som gjelder
 const stedNavn=n=>SPRAK==="sv"&&SV[n]||n;   // bare steder som har et eget svensk navn, byttes
 let hentet=null; // når værvarselet sist ble hentet
@@ -610,10 +612,10 @@ function visHjelp(fane){
   d.innerHTML=`<div class="dtop"><h2 id="hjelpTittel">Hjelp</h2><button class="lukk" id="lukkHjelp" aria-label="Lukk">✕</button></div>
    <div class="faner" role="tablist">${HJELP.map(([id,navn])=>`<button role="tab" data-fane="${id}" class="${id===h[0]?"valgt":""}" aria-selected="${id===h[0]}">${navn}</button>`).join("")}</div>
    <div class="fane">${h[2]()}</div>
-   <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="${tommelGitt}" aria-label="Tommel opp for Månefase" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
+   <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="${tommelGitt}" aria-label="Tommel opp for Månefase" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p><a class="tilverksted" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">🧰 Flere programmer i Enurs verksted</a></div>
    <p class="sig" id="sig"></p>`;
   oversettDel(d);$("sig").textContent=t("Et Enur-program · versjon {0}",VERSJON)+" · "+hentetTekst();
-  const flere=d.querySelector(".flere");if(flere&&SPRAK==="sv")flere.href+="#sv";
+  if(SPRAK==="sv")d.querySelectorAll(".flere, .tilverksted").forEach(a=>a.href+="#sv");
   d.querySelectorAll("[data-fane]").forEach(b=>b.onclick=()=>visHjelp(b.dataset.fane));
   $("lukkHjelp").onclick=()=>d.close();
   $("tbKnapp").onclick=()=>{d.close();aapneTilbake()};
